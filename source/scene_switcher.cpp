@@ -1,4 +1,4 @@
-﻿#include "headers.hpp"
+#include "headers.hpp"
 
 #include "scenes/video_player.hpp"
 #include "scenes/search.hpp"
@@ -104,7 +104,6 @@ void Menu_init(void) {
 	Draw_screen_ready(2, DEF_DRAW_BLACK); // Same here
 	Draw_apply_draw();
 
-	Util_expl_init();
 	Extfont_init();
 	for (int i = 0; i < FONT_BLOCK_NUM; i++) {
 		Extfont_request_extfont_status(i, true);
@@ -182,7 +181,6 @@ void Menu_exit(void) {
 	Home_exit();
 	// add here
 
-	Util_expl_exit();
 	Extfont_exit();
 
 	thumbnail_downloader_thread_exit_request();

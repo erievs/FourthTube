@@ -2510,9 +2510,6 @@ debug_info_view =
 		    equalizer_popup_view->draw();
 		    small_resource_lock.unlock();
 
-		    if (Util_expl_query_show_flag()) {
-			    Util_expl_draw();
-		    }
 
 		    if (Util_err_query_error_show_flag()) {
 			    Util_err_draw();
@@ -2527,8 +2524,6 @@ debug_info_view =
 
 	    if (Util_err_query_error_show_flag()) {
 		    Util_err_main(key);
-	    } else if (Util_expl_query_show_flag()) {
-		    Util_expl_main(key);
 	    } else {
 		    /* ****************************** LOCK START ******************************  */
 		    small_resource_lock.lock();

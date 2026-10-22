@@ -33,10 +33,6 @@
 #define DEF_SEM_ENCODE_THREAD_STR (std::string) "Sem/Encode thread"
 #define DEF_SEM_RECORD_THREAD_STR (std::string) "Sem/Record thread"
 
-// explorer
-#define DEF_EXPL_INIT_STR (std::string) "Expl/Init"
-#define DEF_EXPL_EXIT_STR (std::string) "Expl/Exit"
-#define DEF_EXPL_READ_DIR_THREAD_STR (std::string) "Expl/Read dir thread"
 
 // error num
 #define DEF_ERR_SUMMARY 0

@@ -496,9 +496,6 @@ void Search_draw(void) {
 		draw_overlay_menu(video_playing_bar_show ? 240 - OVERLAY_MENU_ICON_SIZE - VIDEO_PLAYING_BAR_HEIGHT
 		                                         : 240 - OVERLAY_MENU_ICON_SIZE);
 
-		if (Util_expl_query_show_flag()) {
-			Util_expl_draw();
-		}
 
 		if (Util_err_query_error_show_flag()) {
 			Util_err_draw();
@@ -513,8 +510,6 @@ void Search_draw(void) {
 
 	if (Util_err_query_error_show_flag()) {
 		Util_err_main(key);
-	} else if (Util_expl_query_show_flag()) {
-		Util_expl_main(key);
 	} else {
 		update_overlay_menu(&key);
 

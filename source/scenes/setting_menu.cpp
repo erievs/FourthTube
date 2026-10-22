@@ -1065,8 +1065,6 @@ void Sem_draw(void)
 		if (video_playing_bar_show) video_draw_playing_bar();
 		draw_overlay_menu(CONTENT_Y_HIGH - main_tab_view->tab_selector_height - OVERLAY_MENU_ICON_SIZE);
 		
-		if(Util_expl_query_show_flag())
-			Util_expl_draw();
 
 		if(Util_err_query_error_show_flag())
 			Util_err_draw();
@@ -1082,8 +1080,6 @@ void Sem_draw(void)
 
 	if (Util_err_query_error_show_flag()) {
 		Util_err_main(key);
-	} else if(Util_expl_query_show_flag()) {
-		Util_expl_main(key);
 	} else {
 		update_overlay_menu(&key);
 		
