@@ -551,6 +551,9 @@ void NetworkDecoder::deinit() {
 	}
 	linearFree_concurrent(mvd_frame);
 	mvd_frame = NULL;
+	linearFree_concurrent(mvd_packet_buffer);
+	mvd_packet_buffer = NULL;
+	mvd_packet_buffer_size = 0;
 	buffered_pts_list.clear();
 	// for SW decoder
 	for (auto i : video_tmp_frames.deinit()) {
@@ -945,7 +948,19 @@ Result_with_string NetworkDecoder::mvd_decode(int *width, int *height) {
 	int source_offset = 0;
 
 	AVPacket *packet_read = packet_buffer[VIDEO][0];
-	u8 *mvd_packet = (u8 *)linearAlloc_concurrent(packet_read->size);
+	size_t needed_size = std::max<size_t>(packet_read->size, 0x40000);
+	if (!mvd_packet_buffer || mvd_packet_buffer_size < (size_t)packet_read->size) {
+		linearFree_concurrent(mvd_packet_buffer);
+		mvd_packet_buffer = (u8 *)linearAlloc_concurrent(needed_size);
+		if (!mvd_packet_buffer) {
+			mvd_packet_buffer_size = 0;
+			result.code = DEF_ERR_OUT_OF_LINEAR_MEMORY;
+			result.string = DEF_ERR_OUT_OF_LINEAR_MEMORY_STR;
+			return result;
+		}
+		mvd_packet_buffer_size = needed_size;
+	}
+	u8 *mvd_packet = mvd_packet_buffer;
 	if (mvd_first) {
 		// set extra data
 
@@ -1036,8 +1051,6 @@ Result_with_string NetworkDecoder::mvd_decode(int *width, int *height) {
 	}
 
 	mvd_first = false;
-	linearFree_concurrent(mvd_packet);
-	mvd_packet = NULL;
 	av_packet_free(&packet_read);
 	packet_buffer[VIDEO].pop_front();
 	// refill the packet buffer

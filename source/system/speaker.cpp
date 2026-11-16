@@ -1,11 +1,16 @@
 #include "headers.hpp"
 
 #define BUFFER_SIZE 180
+#define MAX_PLAY_CH 2
 
-ndspWaveBuf util_ndsp_buffer[24][BUFFER_SIZE];
-double util_ndsp_buffer_timestamp[24][BUFFER_SIZE]; // {pts, sample rate}
+ndspWaveBuf util_ndsp_buffer[MAX_PLAY_CH][BUFFER_SIZE];
+size_t util_ndsp_buffer_capacity[MAX_PLAY_CH][BUFFER_SIZE];
+double util_ndsp_buffer_timestamp[MAX_PLAY_CH][BUFFER_SIZE]; // {pts, sample rate}
 
 void Util_speaker_init(int play_ch, int music_ch, int sample_rate) {
+	if (play_ch < 0 || play_ch >= MAX_PLAY_CH) {
+		return;
+	}
 	float mix[12] = {
 	    1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
 	};
@@ -23,6 +28,10 @@ void Util_speaker_init(int play_ch, int music_ch, int sample_rate) {
 
 	ndspChnSetInterp(play_ch, NDSP_INTERP_LINEAR);
 	ndspChnSetRate(play_ch, sample_rate);
+	for (int i = 0; i < BUFFER_SIZE; i++) {
+		linearFree_concurrent((void *)util_ndsp_buffer[play_ch][i].data_vaddr);
+		util_ndsp_buffer_capacity[play_ch][i] = 0;
+	}
 	memset(util_ndsp_buffer[play_ch], 0, sizeof(util_ndsp_buffer[play_ch]));
 	for (int i = 0; i < BUFFER_SIZE; i++) {
 		util_ndsp_buffer[play_ch][i].data_vaddr = NULL;
@@ -47,16 +56,21 @@ Result_with_string Util_speaker_add_buffer(int play_ch, int music_ch, u8 *buffer
 		return result;
 	}
 
-	linearFree_concurrent((void *)util_ndsp_buffer[play_ch][free_queue].data_vaddr);
-	util_ndsp_buffer[play_ch][free_queue].data_vaddr = NULL;
-	util_ndsp_buffer[play_ch][free_queue].data_vaddr = (u8 *)linearAlloc_concurrent(size * music_ch);
-	if (util_ndsp_buffer[play_ch][free_queue].data_vaddr == NULL) {
-		result.code = DEF_ERR_OUT_OF_LINEAR_MEMORY;
-		result.string = DEF_ERR_OUT_OF_LINEAR_MEMORY_STR;
-		return result;
+	size_t needed = (size_t)size * music_ch;
+	if (util_ndsp_buffer[play_ch][free_queue].data_vaddr == NULL ||
+	    util_ndsp_buffer_capacity[play_ch][free_queue] < needed) {
+		linearFree_concurrent((void *)util_ndsp_buffer[play_ch][free_queue].data_vaddr);
+		util_ndsp_buffer[play_ch][free_queue].data_vaddr = (u8 *)linearAlloc_concurrent(needed);
+		if (util_ndsp_buffer[play_ch][free_queue].data_vaddr == NULL) {
+			util_ndsp_buffer_capacity[play_ch][free_queue] = 0;
+			result.code = DEF_ERR_OUT_OF_LINEAR_MEMORY;
+			result.string = DEF_ERR_OUT_OF_LINEAR_MEMORY_STR;
+			return result;
+		}
+		util_ndsp_buffer_capacity[play_ch][free_queue] = needed;
 	}
 
-	memcpy((void *)util_ndsp_buffer[play_ch][free_queue].data_vaddr, buffer, size * music_ch);
+	memcpy((void *)util_ndsp_buffer[play_ch][free_queue].data_vaddr, buffer, needed);
 
 	util_ndsp_buffer[play_ch][free_queue].nsamples = size / 2;
 	ndspChnWaveBufAdd(play_ch, &util_ndsp_buffer[play_ch][free_queue]);
@@ -115,6 +129,7 @@ void Util_speaker_exit(int play_ch) {
 	for (int i = 0; i < BUFFER_SIZE; i++) {
 		linearFree_concurrent((void *)util_ndsp_buffer[play_ch][i].data_vaddr);
 		util_ndsp_buffer[play_ch][i].data_vaddr = NULL;
+		util_ndsp_buffer_capacity[play_ch][i] = 0;
 	}
 }
 
