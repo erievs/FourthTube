@@ -4,6 +4,7 @@
 #include <vector>
 #include <set>
 #include <deque>
+#include <atomic>
 #include <string.h>
 
 #include "system/fake_pthread.hpp"
@@ -27,60 +28,70 @@ namespace network_decoder_ {
 template <typename T> class output_buffer {
 	size_t num = 0;
 	std::vector<T> buffer;
-	volatile size_t head = 0; // the index of the element in the buffer which the next pushed element should go in
-	volatile size_t tail = 0; // the index of the element in the buffer which should be poped next
+	std::atomic<size_t> head{0}; // the index of the element in the buffer which the next pushed element should go in
+	std::atomic<size_t> tail{0}; // the index of the element in the buffer which should be poped next
 
   public:
 	void init(const std::vector<T> &buffer_init) {
 		num = buffer_init.size() - 1;
 		buffer = buffer_init;
-		head = tail = 0;
+		head.store(0, std::memory_order_relaxed);
+		tail.store(0, std::memory_order_relaxed);
 	}
 	std::vector<T> deinit() {
 		auto res = buffer;
 		buffer.clear();
 		num = 0;
-		head = tail = 0;
+		head.store(0, std::memory_order_relaxed);
+		tail.store(0, std::memory_order_relaxed);
 		return res;
 	}
 	// get the size of the queue
-	size_t size() {
-		if (head >= tail) {
-			return head - tail;
+	size_t size() const {
+		size_t h = head.load(std::memory_order_acquire);
+		size_t t = tail.load(std::memory_order_acquire);
+		if (h >= t) {
+			return h - t;
 		} else {
-			return head + num + 1 - tail;
+			return h + num + 1 - t;
 		}
 	}
-	size_t size_max() { return num; }
-	bool full() { return size() == num; }
-	bool empty() { return size() == 0; }
+	size_t size_max() const { return num; }
+	bool full() const { return size() == num; }
+	bool empty() const { return size() == 0; }
 	T get_next_pushed() {
-		if (full()) {
+		size_t h = head.load(std::memory_order_relaxed);
+		size_t next_h = (h == num ? 0 : h + 1);
+		if (next_h == tail.load(std::memory_order_acquire)) {
 			return NULL;
 		}
-		return buffer[head];
+		return buffer[h];
 	}
 	bool push() {
-		if (full()) {
+		size_t h = head.load(std::memory_order_relaxed);
+		size_t next_h = (h == num ? 0 : h + 1);
+		if (next_h == tail.load(std::memory_order_acquire)) {
 			return false;
 		}
-		head = (head == num ? 0 : head + 1);
+		head.store(next_h, std::memory_order_release);
 		return true;
 	}
 	T get_next_poped() {
-		if (empty()) {
+		size_t t = tail.load(std::memory_order_relaxed);
+		if (head.load(std::memory_order_acquire) == t) {
 			return NULL;
 		}
-		return buffer[tail];
+		return buffer[t];
 	}
 	bool pop() {
-		if (empty()) {
+		size_t t = tail.load(std::memory_order_relaxed);
+		if (head.load(std::memory_order_acquire) == t) {
 			return false;
 		}
-		tail = (tail == num ? 0 : tail + 1);
+		tail.store(t == num ? 0 : t + 1, std::memory_order_release);
 		return true;
 	}
-	void clear() { head = tail; }
+	void clear() { head.store(tail.load(std::memory_order_relaxed), std::memory_order_release); }
 };
 } // namespace network_decoder_
 

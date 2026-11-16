@@ -13,11 +13,14 @@
 
 static volatile bool exiting = false;
 
+static Mutex deinit_list_lock;
 static std::vector<NetworkSessionList *> deinit_list;
 
 void NetworkSessionList::init() {
 	inited = true;
+	deinit_list_lock.lock();
 	deinit_list.push_back(this);
+	deinit_list_lock.unlock();
 }
 void NetworkSessionList::deinit() {
 	inited = false;
@@ -30,10 +33,12 @@ void NetworkSessionList::deinit() {
 }
 void NetworkSessionList::exit_request() { exiting = true; }
 void NetworkSessionList::at_exit() {
+	deinit_list_lock.lock();
 	for (auto session_list : deinit_list) {
 		session_list->deinit();
 	}
 	deinit_list.clear();
+	deinit_list_lock.unlock();
 }
 
 static std::string remove_leading_whitespaces(std::string str) {
@@ -260,7 +265,7 @@ std::vector<NetworkResult> NetworkSessionList::perform(const std::vector<HttpReq
 	std::vector<NetworkResult> results(requests.size());
 
 	if (!this->inited) {
-		for (auto result : results) {
+		for (auto &result : results) {
 			result.fail = true;
 			result.error = "invalid session list";
 		}

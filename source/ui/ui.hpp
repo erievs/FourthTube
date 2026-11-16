@@ -6,7 +6,6 @@
 #include "views/vertical_list.hpp"
 #include "views/horizontal_list.hpp"
 #include "views/tab.hpp"
-#include "views/tab2.hpp"
 #include "views/rule.hpp"
 #include "views/text.hpp"
 #include "views/image.hpp"
