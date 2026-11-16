@@ -1,4 +1,4 @@
-#include <regex>
+#include <algorithm>
 #include "internal_common.hpp"
 #include "parser.hpp"
 
@@ -283,9 +283,9 @@ YouTubeChannelDetail youtube_load_channel_page(std::string url_or_id) {
 
 		std::string post_content =
 		    R"({"context": {"client": {"hl": "%0", "gl": "%1", "clientName": "MWEB", "clientVersion": "2.20241202.07.00"}}, "browseId": "%2", "params":"EgZ2aWRlb3PyBgQKAjoA"})";
-		post_content = std::regex_replace(post_content, std::regex("%0"), language_code);
-		post_content = std::regex_replace(post_content, std::regex("%1"), country_code);
-		post_content = std::regex_replace(post_content, std::regex("%2"), id);
+		str_replace_all(post_content, "%0", language_code);
+		str_replace_all(post_content, "%1", country_code);
+		str_replace_all(post_content, "%2", id);
 
 		access_and_parse_json([&]() { return http_post_json(get_innertube_api_url("browse"), post_content); },
 		                      [&](Document &, RJson json) { parse_channel_data(json, res); },
@@ -345,9 +345,9 @@ YouTubeChannelDetail youtube_load_channel_streams_page(std::string url_or_id) {
 
 		std::string post_content =
 		    R"({"context": {"client": {"hl": "%0", "gl": "%1", "clientName": "MWEB", "clientVersion": "2.20241202.07.00"}}, "browseId": "%2", "params":"EgdzdHJlYW1z8gYECgJ6AA%3D%3D"})";
-		post_content = std::regex_replace(post_content, std::regex("%0"), language_code);
-		post_content = std::regex_replace(post_content, std::regex("%1"), country_code);
-		post_content = std::regex_replace(post_content, std::regex("%2"), id);
+		str_replace_all(post_content, "%0", language_code);
+		str_replace_all(post_content, "%1", country_code);
+		str_replace_all(post_content, "%2", id);
 
 		access_and_parse_json([&]() { return http_post_json(get_innertube_api_url("browse"), post_content); },
 		                      [&](Document &, RJson json) {
@@ -409,9 +409,9 @@ YouTubeChannelDetail youtube_load_channel_shorts_page(std::string url_or_id) {
 
 		std::string post_content =
 		    R"({"context": {"client": {"hl": "%0", "gl": "%1", "clientName": "MWEB", "clientVersion": "2.20241202.07.00"}}, "browseId": "%2", "params":"EgZzaG9ydHPyBgUKA5oBAA%3D%3D"})";
-		post_content = std::regex_replace(post_content, std::regex("%0"), language_code);
-		post_content = std::regex_replace(post_content, std::regex("%1"), country_code);
-		post_content = std::regex_replace(post_content, std::regex("%2"), id);
+		str_replace_all(post_content, "%0", language_code);
+		str_replace_all(post_content, "%1", country_code);
+		str_replace_all(post_content, "%2", id);
 
 		access_and_parse_json([&]() { return http_post_json(get_innertube_api_url("browse"), post_content); },
 		                      [&](Document &, RJson json) {
@@ -438,9 +438,9 @@ std::vector<YouTubeChannelDetail> youtube_load_channel_page_multi(std::vector<st
 	for (int i = 0; i < n; i++) {
 		std::string post_content =
 		    R"({"context": {"client": {"hl": "%0", "gl": "%1", "clientName": "MWEB", "clientVersion": "2.20241202.07.00"}}, "browseId": "%2", "params":"EgZ2aWRlb3PyBgQKAjoA"})";
-		post_content = std::regex_replace(post_content, std::regex("%0"), language_code);
-		post_content = std::regex_replace(post_content, std::regex("%1"), country_code);
-		post_content = std::regex_replace(post_content, std::regex("%2"), ids[i]);
+		str_replace_all(post_content, "%0", language_code);
+		str_replace_all(post_content, "%1", country_code);
+		str_replace_all(post_content, "%2", ids[i]);
 		requests.push_back(http_post_json_request(get_innertube_api_url("browse"), post_content)
 		                       .with_on_finish_callback([&](NetworkResult &, int cur) {
 			                       if (progress) {
@@ -474,8 +474,8 @@ void YouTubeChannelDetail::load_more_videos() {
 	std::string post_content =
 	    R"({"context": {"client": {"hl": "%0", "gl": "%1", "clientName": "MWEB", "clientVersion": "2.20241202.07.00", "utcOffsetMinutes": 0}, "request": {}, "user": {}}, "continuation": ")" +
 	    videos_continue_token + "\"}";
-	post_content = std::regex_replace(post_content, std::regex("%0"), language_code);
-	post_content = std::regex_replace(post_content, std::regex("%1"), country_code);
+	str_replace_all(post_content, "%0", language_code);
+	str_replace_all(post_content, "%1", country_code);
 
 	access_and_parse_json(
 	    [&]() { return http_post_json(get_innertube_api_url("browse"), post_content); },
@@ -516,8 +516,8 @@ void YouTubeChannelDetail::load_more_streams() {
 	std::string post_content =
 	    R"({"context": {"client": {"hl": "%0", "gl": "%1", "clientName": "MWEB", "clientVersion": "2.20241202.07.00", "utcOffsetMinutes": 0}, "request": {}, "user": {}}, "continuation": ")" +
 	    streams_continue_token + "\"}";
-	post_content = std::regex_replace(post_content, std::regex("%0"), language_code);
-	post_content = std::regex_replace(post_content, std::regex("%1"), country_code);
+	str_replace_all(post_content, "%0", language_code);
+	str_replace_all(post_content, "%1", country_code);
 
 	access_and_parse_json(
 	    [&]() { return http_post_json(get_innertube_api_url("browse"), post_content); },
@@ -560,8 +560,8 @@ void YouTubeChannelDetail::load_more_shorts() {
 	std::string post_content =
 	    R"({"context": {"client": {"hl": "%0", "gl": "%1", "clientName": "MWEB", "clientVersion": "2.20241202.07.00", "utcOffsetMinutes": 0}, "request": {}, "user": {}}, "continuation": ")" +
 	    shorts_continue_token + "\"}";
-	post_content = std::regex_replace(post_content, std::regex("%0"), language_code);
-	post_content = std::regex_replace(post_content, std::regex("%1"), country_code);
+	str_replace_all(post_content, "%0", language_code);
+	str_replace_all(post_content, "%1", country_code);
 
 	access_and_parse_json(
 	    [&]() { return http_post_json(get_innertube_api_url("browse"), post_content); },
@@ -729,10 +729,10 @@ void YouTubeChannelDetail::load_playlists() {
 
 	std::string post_content =
 	    R"({"context": {"client": {"hl": "%0", "gl": "%1", "clientName": "MWEB", "clientVersion": "2.20241202.07.00", "utcOffsetMinutes": 0}}, "browseId": "%2", "params": "%3"})";
-	post_content = std::regex_replace(post_content, std::regex("%0"), language_code);
-	post_content = std::regex_replace(post_content, std::regex("%1"), country_code);
-	post_content = std::regex_replace(post_content, std::regex("%2"), playlist_tab_browse_id);
-	post_content = std::regex_replace(post_content, std::regex("%3"), playlist_tab_params);
+	str_replace_all(post_content, "%0", language_code);
+	str_replace_all(post_content, "%1", country_code);
+	str_replace_all(post_content, "%2", playlist_tab_browse_id);
+	str_replace_all(post_content, "%3", playlist_tab_params);
 
 	access_and_parse_json([&]() { return http_post_json(get_innertube_api_url("browse"), post_content); },
 	                      [&](Document &, RJson json) { channel_load_playlists_(json, *this); },
@@ -809,9 +809,9 @@ void YouTubeChannelDetail::load_more_community_posts() {
 	} else {
 		std::string post_content =
 		    R"({"context": {"client": {"hl": "%0", "gl": "%1", "clientName": "WEB", "clientVersion": "2.20241126.01.00", "utcOffsetMinutes": 0}}, "continuation": "%2"})";
-		post_content = std::regex_replace(post_content, std::regex("%0"), language_code);
-		post_content = std::regex_replace(post_content, std::regex("%1"), country_code);
-		post_content = std::regex_replace(post_content, std::regex("%2"), community_continuation_token);
+		str_replace_all(post_content, "%0", language_code);
+		str_replace_all(post_content, "%1", country_code);
+		str_replace_all(post_content, "%2", community_continuation_token);
 
 		access_and_parse_json([&]() { return http_post_json(get_innertube_api_url("browse"), post_content); },
 		                      [&](Document &, RJson yt_result) {

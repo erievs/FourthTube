@@ -2,7 +2,6 @@
 #include <vector>
 #include <numeric>
 #include <math.h>
-#include <regex>
 
 #include "scenes/video_player.hpp"
 #include "scenes/home.hpp"
@@ -1038,8 +1037,8 @@ debug_info_view =
 			                                             ? ""
 			                                             : (tmp_video_info.metadata_from_android_vr
 			                                                    ? tmp_video_info.author.subscribers
-			                                                    : std::regex_replace(
-			                                                          LOCALIZED(SUBSCRIBER_COUNT), std::regex("%0"),
+			                                                    : str_replace_copy(
+			                                                          LOCALIZED(SUBSCRIBER_COUNT), "%0",
 			                                                          tmp_video_info.author.subscribers)))
 			                              ->set_font_size(0.45, DEFAULT_FONT_INTERVAL + SMALL_MARGIN)
 			                              ->set_get_text_color([]() { return LIGHT1_TEXT_COLOR; })}),

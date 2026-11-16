@@ -246,3 +246,19 @@ std::vector<std::string> truncate_str(std::string input_str, int max_width, int 
 	}
 	return res;
 }
+
+void str_replace_all(std::string &str, const std::string &from, const std::string &to) {
+	if (from.empty()) {
+		return;
+	}
+	size_t pos = 0;
+	while ((pos = str.find(from, pos)) != std::string::npos) {
+		str.replace(pos, from.length(), to);
+		pos += to.length();
+	}
+}
+
+std::string str_replace_copy(std::string str, const std::string &from, const std::string &to) {
+	str_replace_all(str, from, to);
+	return str;
+}

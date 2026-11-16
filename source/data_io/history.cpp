@@ -16,13 +16,16 @@ static Mutex resource_lock;
 static AtomicFileIO atomic_io(HISTORY_FILE_PATH, HISTORY_FILE_TMP_PATH);
 
 void load_watch_history() {
-	auto tmp = atomic_io.load([](const std::string &data) {
-		Document json_root;
-		std::string error;
-		RJson data_json = RJson::parse(json_root, data.c_str(), error);
+	Document json_root;
+	std::string error;
+	RJson data_json;
+	bool parsed_from_tmp = false;
 
+	auto tmp = atomic_io.load([&](const std::string &data) {
+		data_json = RJson::parse(json_root, data.c_str(), error);
 		int version = data_json.has_key("version") ? data_json["version"].int_value() : -1;
-		return version >= 0;
+		parsed_from_tmp = (version >= 0);
+		return parsed_from_tmp;
 	});
 	Result_with_string result = tmp.first;
 	std::string data = tmp.second;
@@ -31,9 +34,9 @@ void load_watch_history() {
 		return;
 	}
 
-	Document json_root;
-	std::string error;
-	RJson data_json = RJson::parse(json_root, data.c_str(), error);
+	if (!parsed_from_tmp) {
+		data_json = RJson::parse(json_root, data.c_str(), error);
+	}
 
 	int version = data_json.has_key("version") ? data_json["version"].int_value() : -1;
 

@@ -6,7 +6,7 @@
 Result_with_string Path::write_file(const u8 *data, u32 size) {
 	Result_with_string res;
 	res.string = [&]() -> std::string {
-		FILE *fp = fopen(path.c_str(), "w");
+		FILE *fp = fopen(path.c_str(), "wb");
 		if (!fp) {
 			const char *begin = path.c_str();
 			const char *slash = strchr(begin + 1, '/');
@@ -18,7 +18,7 @@ Result_with_string Path::write_file(const u8 *data, u32 size) {
 				slash = strchr(slash + 1, '/');
 			}
 			errno = 0;
-			fp = fopen(path.c_str(), "w");
+			fp = fopen(path.c_str(), "wb");
 		}
 		if (!fp) {
 			return "fopen() failed even after mkdir: ";
@@ -55,6 +55,46 @@ Result_with_string Path::read_file(u8 *data, u32 size, u32 &size_read, u64 offse
 			size_read = fread(data, 1, size, fp);
 			if (!size_read) {
 				return "fread() failed";
+			}
+			return "";
+		}();
+		fclose(fp);
+		return tmp;
+	}();
+	if (res.string != "") {
+		res.code = errno;
+	}
+	return res;
+}
+Result_with_string Path::read_entire_file_impl(const std::function<u8 *(size_t)> &alloc_fn) {
+	Result_with_string res;
+	res.string = [&]() -> std::string {
+		errno = 0;
+		FILE *fp = fopen(path.c_str(), "rb");
+		if (!fp) {
+			return "fopen() failed";
+		}
+		auto tmp = [&]() -> std::string {
+			errno = 0;
+			if (fseek(fp, 0, SEEK_END) != 0) {
+				return "fseek() failed";
+			}
+			errno = 0;
+			long ftell_res = ftell(fp);
+			if (ftell_res < 0) {
+				return "ftell() failed";
+			}
+			if (fseek(fp, 0, SEEK_SET) != 0) {
+				return "fseek() failed";
+			}
+			size_t size = (size_t)ftell_res;
+			u8 *buf = alloc_fn(size);
+			if (size > 0) {
+				errno = 0;
+				size_t size_read = fread(buf, 1, size, fp);
+				if (!size_read) {
+					return "fread() failed";
+				}
 			}
 			return "";
 		}();

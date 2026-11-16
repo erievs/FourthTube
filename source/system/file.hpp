@@ -2,6 +2,7 @@
 #include "types.hpp"
 #include <string>
 #include <cinttypes>
+#include <functional>
 
 struct Path {
 	std::string path;
@@ -9,15 +10,12 @@ struct Path {
 	Path(const std::string &path) : path(path) {}
 	Result_with_string write_file(const u8 *data, u32 size);
 	Result_with_string read_file(u8 *data, u32 size, u32 &size_read, u64 offset = 0);
+	Result_with_string read_entire_file_impl(const std::function<u8 *(size_t)> &alloc_fn);
 	template <typename T> Result_with_string read_entire_file(T &resulting_data) {
-		u64 size;
-		Result_with_string res = get_size(size);
-		if (res.code != 0) {
-			return res;
-		}
-		resulting_data.resize(size);
-		u32 size_read;
-		return read_file((u8 *)&resulting_data[0], size, size_read, 0);
+		return read_entire_file_impl([&](size_t size) -> u8 * {
+			resulting_data.resize(size);
+			return size ? (u8 *)&resulting_data[0] : NULL;
+		});
 	}
 	Result_with_string delete_file();
 	Result_with_string rename_to(const std::string &new_path);

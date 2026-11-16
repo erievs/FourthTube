@@ -1,4 +1,3 @@
-#include <regex>
 #include "internal_common.hpp"
 #include "parser.hpp"
 #include <iostream>
@@ -127,9 +126,9 @@ static bool extract_player_data(Document &json_root, RJson player_response, YouT
 		    R"({"context": {"client": {"hl": "%0","gl": "%1","clientName": "MWEB","clientVersion": "2.20241202.07.00"}}, "videoId": "%2"})";
 	}
 
-	captions_content = std::regex_replace(captions_content, std::regex("%0"), language_code);
-	captions_content = std::regex_replace(captions_content, std::regex("%1"), country_code);
-	captions_content = std::regex_replace(captions_content, std::regex("%2"), res.id);
+	str_replace_all(captions_content, "%0", language_code);
+	str_replace_all(captions_content, "%1", country_code);
+	str_replace_all(captions_content, "%2", res.id);
 
 	access_and_parse_json(
 	    [&]() { return http_post_json(get_innertube_api_url("player"), captions_content, caption_headers); },
@@ -570,12 +569,12 @@ YouTubeVideoDetail youtube_load_video_page(std::string url) {
 		var_player_response = 0;
 		misc_tasks_request(TASK_SAVE_SETTINGS);
 	}
-	video_content = std::regex_replace(video_content, std::regex("%0"), res.id);
-	video_content = std::regex_replace(video_content, std::regex("%1"),
-	                                   playlist_id.empty() ? "" : "\"playlistId\": \"" + playlist_id + "\", ");
-	video_content = std::regex_replace(video_content, std::regex("%2"), language_code);
-	video_content = std::regex_replace(video_content, std::regex("%3"), country_code);
-	video_content = std::regex_replace(video_content, std::regex("%4"), visitor_data);
+	str_replace_all(video_content, "%0", res.id);
+	str_replace_all(video_content, "%1",
+	                playlist_id.empty() ? "" : "\"playlistId\": \"" + playlist_id + "\", ");
+	str_replace_all(video_content, "%2", language_code);
+	str_replace_all(video_content, "%3", country_code);
+	str_replace_all(video_content, "%4", visitor_data);
 
 	std::string post_content;
 	if (use_android_vr) {
@@ -585,12 +584,12 @@ YouTubeVideoDetail youtube_load_video_page(std::string url) {
 		post_content =
 		    R"({"videoId": "%0", %1"context": {"client": {"hl": "%2","gl": "%3","clientName": "MWEB","clientVersion": "2.20241202.07.00"}}, "playbackContext": {"contentPlaybackContext": {"signatureTimestamp": "0"}}})";
 	}
-	post_content = std::regex_replace(post_content, std::regex("%0"), res.id);
-	post_content = std::regex_replace(post_content, std::regex("%1"),
-	                                  playlist_id.empty() ? "" : "\"playlistId\": \"" + playlist_id + "\", ");
-	post_content = std::regex_replace(post_content, std::regex("%2"), language_code);
-	post_content = std::regex_replace(post_content, std::regex("%3"), country_code);
-	post_content = std::regex_replace(post_content, std::regex("%4"), visitor_data);
+	str_replace_all(post_content, "%0", res.id);
+	str_replace_all(post_content, "%1",
+	                playlist_id.empty() ? "" : "\"playlistId\": \"" + playlist_id + "\", ");
+	str_replace_all(post_content, "%2", language_code);
+	str_replace_all(post_content, "%3", country_code);
+	str_replace_all(post_content, "%4", visitor_data);
 
 	std::string urls[2] = {get_innertube_api_url("next"), get_innertube_api_url("player")};
 
@@ -647,13 +646,12 @@ YouTubeVideoDetail youtube_load_video_page(std::string url) {
 
 			std::string fallback_content =
 			    R"({"videoId": "%0", %1"context": {"client": {"hl": "%2","gl": "%3","clientName": "ANDROID","clientVersion": "20.10.38","deviceMake": "Apple","deviceModel": "iPhone9,1","osName": "iPhone","userAgent": "com.google.ios.youtube/19.01.1 (iPhone9,1; U; CPU iOS 15_0_0 like Mac OS X;)\"","osVersion": "15.0.0.19A346", "visitorData": "%4"}}, "playbackContext": {"contentPlaybackContext": {"signatureTimestamp": "0"}}})";
-			fallback_content = std::regex_replace(fallback_content, std::regex("%0"), res.id);
-			fallback_content =
-			    std::regex_replace(fallback_content, std::regex("%1"),
-			                       playlist_id.empty() ? "" : "\"playlistId\": \"" + playlist_id + "\", ");
-			fallback_content = std::regex_replace(fallback_content, std::regex("%2"), language_code);
-			fallback_content = std::regex_replace(fallback_content, std::regex("%3"), country_code);
-			fallback_content = std::regex_replace(fallback_content, std::regex("%4"), visitor_data);
+			str_replace_all(fallback_content, "%0", res.id);
+			str_replace_all(fallback_content, "%1",
+			                playlist_id.empty() ? "" : "\"playlistId\": \"" + playlist_id + "\", ");
+			str_replace_all(fallback_content, "%2", language_code);
+			str_replace_all(fallback_content, "%3", country_code);
+			str_replace_all(fallback_content, "%4", visitor_data);
 
 			std::map<std::string, std::string> empty_headers;
 			auto fallback_result = http_post_json(get_innertube_api_url("player"), fallback_content, empty_headers);
@@ -714,8 +712,8 @@ void YouTubeVideoDetail::load_more_suggestions() {
 		    suggestions_continue_token + "\"}";
 	}
 
-	post_content = std::regex_replace(post_content, std::regex("%0"), language_code);
-	post_content = std::regex_replace(post_content, std::regex("%1"), country_code);
+	str_replace_all(post_content, "%0", language_code);
+	str_replace_all(post_content, "%1", country_code);
 
 	access_and_parse_json(
 	    [&]() { return http_post_json(get_innertube_api_url("next"), post_content, headers); },
@@ -818,8 +816,8 @@ void YouTubeVideoDetail::load_more_comments() {
 		std::string post_content =
 		    R"({"context": {"client": {"hl": "%0", "gl": "%1", "clientName": "MWEB", "clientVersion": "2.20241202.07.00", "utcOffsetMinutes": 0}, "request": {}, "user": {}}, "continuation": ")" +
 		    comment_continue_token + "\"}";
-		post_content = std::regex_replace(post_content, std::regex("%0"), language_code);
-		post_content = std::regex_replace(post_content, std::regex("%1"), country_code);
+		str_replace_all(post_content, "%0", language_code);
+		str_replace_all(post_content, "%1", country_code);
 
 		access_and_parse_json([&]() { return http_post_json(get_innertube_api_url("next"), post_content); },
 		                      [&](Document &, RJson yt_result) {
@@ -858,8 +856,8 @@ void YouTubeVideoDetail::Comment::load_more_replies() {
 	std::string post_content =
 	    R"({"context": {"client": {"hl": "%0", "gl": "%1", "clientName": "MWEB", "clientVersion": "2.20241202.07.00", "utcOffsetMinutes": 0}, "request": {}, "user": {}}, "continuation": ")" +
 	    replies_continue_token + "\"}";
-	post_content = std::regex_replace(post_content, std::regex("%0"), language_code);
-	post_content = std::regex_replace(post_content, std::regex("%1"), country_code);
+	str_replace_all(post_content, "%0", language_code);
+	str_replace_all(post_content, "%1", country_code);
 
 	access_and_parse_json(
 	    [&]() { return http_post_json(get_innertube_api_url("next"), post_content); },

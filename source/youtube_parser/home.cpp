@@ -1,4 +1,3 @@
-#include <regex>
 #include "internal_common.hpp"
 #include "parser.hpp"
 #include "../oauth/oauth.hpp"
@@ -20,9 +19,9 @@ YouTubeHomeResult youtube_load_home_page() {
 		post_content =
 		    R"({"context": {"client": {"hl": "$0", "gl": "$1", "clientName": "ANDROID", "clientVersion": "19.51.37", "osName": "Android", "osVersion": "14", "androidSdkVersion": "34"}}, "browseId": "$2"})";
 	}
-	post_content = std::regex_replace(post_content, std::regex("\\$0"), language_code);
-	post_content = std::regex_replace(post_content, std::regex("\\$1"), country_code);
-	post_content = std::regex_replace(post_content, std::regex("\\$2"), browse_id);
+	str_replace_all(post_content, "$0", language_code);
+	str_replace_all(post_content, "$1", country_code);
+	str_replace_all(post_content, "$2", browse_id);
 
 	std::map<std::string, std::string> headers;
 	if (OAuth::is_authenticated()) {
@@ -149,10 +148,10 @@ void YouTubeHomeResult::load_more_results() {
 		post_content =
 		    R"({"context": {"client": {"hl": "$0", "gl": "$1", "clientName": "MWEB", "clientVersion": "2.20241202.07.00", "visitorData": "$2"}}, "continuation": "$3"})";
 	}
-	post_content = std::regex_replace(post_content, std::regex("\\$0"), language_code);
-	post_content = std::regex_replace(post_content, std::regex("\\$1"), country_code);
-	post_content = std::regex_replace(post_content, std::regex("\\$2"), visitor_data);
-	post_content = std::regex_replace(post_content, std::regex("\\$3"), continue_token);
+	str_replace_all(post_content, "$0", language_code);
+	str_replace_all(post_content, "$1", country_code);
+	str_replace_all(post_content, "$2", visitor_data);
+	str_replace_all(post_content, "$3", continue_token);
 
 	continue_token = "";
 

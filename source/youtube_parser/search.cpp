@@ -1,4 +1,3 @@
-#include <regex>
 #include "internal_common.hpp"
 #include "parser.hpp"
 
@@ -113,8 +112,8 @@ YouTubeSearchResult youtube_load_search(std::string url) {
 	std::string post_content =
 	    R"({"context": {"client": {"hl": "%0", "gl": "%1", "clientName": "MWEB", "clientVersion": "2.20241202.07.00"}}, "query": ")" +
 	    query_word + "\"}";
-	post_content = std::regex_replace(post_content, std::regex("%0"), language_code);
-	post_content = std::regex_replace(post_content, std::regex("%1"), country_code);
+	str_replace_all(post_content, "%0", language_code);
+	str_replace_all(post_content, "%1", country_code);
 
 	access_and_parse_json(
 	    [&]() { return http_post_json(get_innertube_api_url("search"), post_content); },
@@ -181,8 +180,8 @@ void YouTubeSearchResult::load_more_results() {
 	std::string post_content =
 	    R"({"context": {"client": {"hl": "%0", "gl": "%1", "clientName": "MWEB", "clientVersion": "2.20241202.07.00", "utcOffsetMinutes": 0}, "request": {}, "user": {}}, "continuation": ")" +
 	    continue_token + "\"}";
-	post_content = std::regex_replace(post_content, std::regex("%0"), language_code);
-	post_content = std::regex_replace(post_content, std::regex("%1"), country_code);
+	str_replace_all(post_content, "%0", language_code);
+	str_replace_all(post_content, "%1", country_code);
 
 	access_and_parse_json(
 	    [&]() { return http_post_json(get_innertube_api_url("search"), post_content); },

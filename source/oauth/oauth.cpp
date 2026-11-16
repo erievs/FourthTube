@@ -6,7 +6,6 @@
 #include "youtube_parser/internal_common.hpp"
 #include <3ds/services/ps.h>
 #include <cstring>
-#include <regex>
 
 namespace OAuth {
 const char *CLIENT_ID = "652469312169-4lvs9bnhr9lpns9v451j5oivd81vjvu1.apps.googleusercontent.com";

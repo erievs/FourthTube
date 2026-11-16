@@ -2,7 +2,6 @@
 #include "headers.hpp"
 #include <functional>
 #include <sstream>
-#include <regex>
 
 #include "data_io/settings.hpp"
 #include "data_io/history.hpp"
@@ -744,7 +743,7 @@ void Sem_init(void) {
 							}
 							if (update_state == UpdateState::UPDATES_AVAILABLE || update_state == UpdateState::FAILED_INSTALLING) {
 								std::vector<std::string> confirm_lines;
-								if (is_3dsx) confirm_lines = truncate_str(std::regex_replace(LOCALIZED(OVERWRITE_3DSX_CONFIRM), std::regex("%0"), path_3dsx), DIALOG_WIDTH, 3, 0.5, 0.5);
+								if (is_3dsx) confirm_lines = truncate_str(str_replace_copy(LOCALIZED(OVERWRITE_3DSX_CONFIRM), "%0", path_3dsx), DIALOG_WIDTH, 3, 0.5, 0.5);
 								else confirm_lines = {LOCALIZED(INSTALL_CIA_CONFIRM)};
 								
 								popup_view->get_message_view()->set_text_lines(confirm_lines)->update_y_range(0, 45);
@@ -914,7 +913,7 @@ void Sem_init(void) {
 									};
 									
 									std::string message = LOCALIZED(OAUTH_LOGIN_INSTRUCTION) + "\n\n" +
-										std::regex_replace(LOCALIZED(OAUTH_USER_CODE), std::regex("%0"), OAuth::user_code) + "\n" +
+										str_replace_copy(LOCALIZED(OAUTH_USER_CODE), "%0", OAuth::user_code) + "\n" +
 										LOCALIZED(OAUTH_VERIFICATION_URL) + "\n\n" + LOCALIZED(OAUTH_WAITING);
 									
 									popup_view->get_message_view()->set_text_lines(split_string(message, '\n'))->update_y_range(0, 120);

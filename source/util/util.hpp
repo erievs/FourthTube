@@ -18,3 +18,6 @@ std::vector<std::string> split_string(const std::string &string, char splitter);
 // `x_size` x `y_size` assumes input_str doesn't contain any linebreaks
 std::vector<std::string> truncate_str(std::string input_str, int max_width, int max_lines, double x_size,
                                       double y_size);
+
+void str_replace_all(std::string &str, const std::string &from, const std::string &to);
+std::string str_replace_copy(std::string str, const std::string &from, const std::string &to);
