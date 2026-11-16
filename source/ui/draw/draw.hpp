@@ -17,7 +17,7 @@ void Draw_c2d_image_set_filter(Image_data *c2d_image, bool filter);
 Result_with_string Draw_c2d_image_init(Image_data *c2d_image, int tex_size_x, int tex_size_y,
                                        GPU_TEXCOLOR color_format);
 
-void Draw_c2d_image_free(Image_data c2d_image);
+void Draw_c2d_image_free(Image_data &c2d_image);
 
 void Draw(std::string text, float x, float y, float text_size_x, float text_size_y, int abgr8888);
 

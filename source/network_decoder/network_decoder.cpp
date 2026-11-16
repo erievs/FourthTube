@@ -584,52 +584,60 @@ Result_with_string NetworkDecoder::init_output_buffer(bool is_mvd) {
 		height += 16 - height % 16;
 	}
 	const size_t MAX_RAW_BUFFER_SIZE = var_is_new3ds ? NEW_MAX_RAW_BUFFER_SIZE : OLD_MAX_RAW_BUFFER_SIZE;
+	std::vector<u8 *> init_mvd;
+	std::vector<AVFrame *> init_sw;
 	if (is_mvd) {
 		int buffer_size = MAX_RAW_BUFFER_SIZE / (width * height * 2);
 		if (buffer_size <= 10) {
 			logger.warning("decoder", "mvd buffer size too low:" + std::to_string(buffer_size));
 		}
 
-		std::vector<u8 *> init(buffer_size);
-		for (auto &i : init) {
+		init_mvd.resize(buffer_size, NULL);
+		for (auto &i : init_mvd) {
 			i = (u8 *)malloc(width * height * 2);
 			if (!i) {
 				result.error_description = "malloc() failed while preallocating ";
 				goto fail;
 			}
 		}
-		video_mvd_tmp_frames.init(init);
 
 		mvd_frame = (u8 *)linearAlloc_concurrent(width * height * 2);
 		if (!mvd_frame) {
 			result.error_description = "malloc() failed while preallocating ";
 			goto fail;
 		}
+		video_mvd_tmp_frames.init(init_mvd);
 	} else {
 		int buffer_size = MAX_RAW_BUFFER_SIZE / (width * height * 1.5);
 		if (buffer_size <= 10) {
 			logger.warning("decoder", "buffer size too low:" + std::to_string(buffer_size));
 		}
 
-		std::vector<AVFrame *> init(buffer_size);
-		for (auto &i : init) {
+		init_sw.resize(buffer_size, NULL);
+		for (auto &i : init_sw) {
 			i = av_frame_alloc();
 			if (!i) {
 				result.error_description = "av_frame_alloc() failed while preallocating ";
 				goto fail;
 			}
 		}
-		video_tmp_frames.init(init);
 
 		sw_video_output_tmp = (u8 *)malloc(width * height * 1.5);
 		if (!sw_video_output_tmp) {
 			result.error_description = "malloc() failed while preallocating ";
 			goto fail;
 		}
+		video_tmp_frames.init(init_sw);
 	}
 
 	return result;
 fail:
+	for (auto &i : init_mvd) {
+		free(i);
+	}
+	for (auto &i : init_sw) {
+		av_frame_free(&i);
+	}
 	result.code = DEF_ERR_FFMPEG_RETURNED_NOT_SUCCESS;
 	result.string = DEF_ERR_FFMPEG_RETURNED_NOT_SUCCESS_STR;
 	return result;

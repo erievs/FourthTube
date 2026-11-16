@@ -319,6 +319,20 @@ void Home_exit(void) {
 }
 void Home_suspend(void) { thread_suspend = true; }
 
+static void delete_wrapper_vlist(VerticalListView *vlist, const std::vector<View *> &persistent_views) {
+	if (!vlist) {
+		return;
+	}
+	for (auto subview : vlist->views) {
+		if (std::find(persistent_views.begin(), persistent_views.end(), subview) == persistent_views.end()) {
+			subview->recursive_delete_subviews();
+			delete subview;
+		}
+	}
+	vlist->views.clear();
+	delete vlist;
+}
+
 void Home_rebuild_channels_tab(void) {
 	if (!already_init) {
 		return;
@@ -328,9 +342,15 @@ void Home_rebuild_channels_tab(void) {
 
 	if (channels_tab_view) {
 		std::vector<View *> main_views = main_tab_view->views;
+		std::vector<View *> persistent_views = {oauth_channels_tab_view, local_channels_tab_view};
 
 		TabView *old_tab = dynamic_cast<TabView *>(channels_tab_view);
 		if (old_tab) {
+			for (auto view : old_tab->views) {
+				if (std::find(persistent_views.begin(), persistent_views.end(), view) == persistent_views.end()) {
+					delete_wrapper_vlist(dynamic_cast<VerticalListView *>(view), persistent_views);
+				}
+			}
 			old_tab->views.clear();
 			delete old_tab;
 		}
@@ -418,22 +438,20 @@ void Home_rebuild_feed_tab(void) {
 
 	if (feed_tab_view) {
 		std::vector<View *> main_views = main_tab_view->views;
+		std::vector<View *> persistent_views = {local_feed_videos_view, oauth_feed_videos_view};
 
 		TabView *old_tab = dynamic_cast<TabView *>(feed_tab_view);
 		if (old_tab) {
 			for (auto view : old_tab->views) {
-				VerticalListView *vlist = dynamic_cast<VerticalListView *>(view);
-				if (vlist) {
-					delete vlist;
+				if (std::find(persistent_views.begin(), persistent_views.end(), view) == persistent_views.end()) {
+					delete_wrapper_vlist(dynamic_cast<VerticalListView *>(view), persistent_views);
 				}
 			}
 			old_tab->views.clear();
 			delete old_tab;
-		} else {
-			VerticalListView *old_list = dynamic_cast<VerticalListView *>(feed_tab_view);
-			if (old_list) {
-				delete old_list;
-			}
+		} else if (std::find(persistent_views.begin(), persistent_views.end(), feed_tab_view) ==
+		           persistent_views.end()) {
+			delete_wrapper_vlist(dynamic_cast<VerticalListView *>(feed_tab_view), persistent_views);
 		}
 		feed_tab_view = NULL;
 

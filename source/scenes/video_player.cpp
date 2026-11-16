@@ -675,7 +675,9 @@ debug_info_view =
 	    comments_bottom_view = NULL;
 	    comment_tab_view = NULL;
 
+	    caption_language_select_view->recursive_delete_subviews();
 	    delete caption_language_select_view;
+	    caption_main_view->recursive_delete_subviews();
 	    delete caption_main_view;
 	    delete caption_overlay_view;
 	    caption_language_select_view = NULL;

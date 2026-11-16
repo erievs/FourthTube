@@ -27,6 +27,7 @@ static void empty_thread(void *arg) { threadExit(0); }
 bool manual_screen_off = false;
 
 static Result sound_init_result;
+static u32 *soc_buffer = NULL;
 }; // namespace SceneSwitcher
 using namespace SceneSwitcher;
 
@@ -57,7 +58,7 @@ void Menu_init(void) {
 	LOG_IF_ERROR(ptmuInit());
 	{
 		constexpr int SOC_BUFFERSIZE = 0x100000;
-		u32 *soc_buffer = (u32 *)memalign(0x1000, SOC_BUFFERSIZE);
+		soc_buffer = (u32 *)memalign(0x1000, SOC_BUFFERSIZE);
 		if (!soc_buffer) {
 			logger.error(DEF_MENU_INIT_STR, "soc buffer out of memory");
 		} else {
@@ -65,7 +66,6 @@ void Menu_init(void) {
 		}
 	}
 	LOG_IF_ERROR(sslcInit(0));
-	LOG_IF_ERROR(httpcInit(0x200000));
 	LOG_IF_ERROR(romfsInit());
 	LOG_IF_ERROR(cfguInit());
 	LOG_IF_ERROR(amInit());
@@ -207,13 +207,14 @@ void Menu_exit(void) {
 	aptExit();
 	mcuHwcExit();
 	ptmuExit();
-	httpcExit();
 	romfsExit();
 	cfguExit();
 	amExit();
 	ndspExit();
 	sslcExit();
 	socExit();
+	free(soc_buffer);
+	soc_buffer = NULL;
 	Draw_exit();
 
 	logger.info(DEF_MENU_EXIT_STR, "Exited.");

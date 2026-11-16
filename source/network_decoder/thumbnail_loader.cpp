@@ -417,11 +417,14 @@ void thumbnail_downloader_thread_func(void *arg) {
 					result = Draw_set_texture_data(&result_image, decoded_data, w, h, texture_w, texture_h, format);
 					if (result.code != 0) {
 						logger.error("thumb-dl", "Draw_set_texture_data() failed");
+						Draw_c2d_image_free(result_image);
 					} else {
 						resource_lock.lock();
 						if (requested_urls.count(info.url)) { // in case the request is cancelled while downloading
 							requested_urls[info.url].is_loaded = true;
 							requested_urls[info.url].data = {w, h, texture_w, texture_h, result_image};
+						} else {
+							Draw_c2d_image_free(result_image);
 						}
 						resource_lock.unlock();
 					}
@@ -477,7 +480,7 @@ void thumbnail_downloader_thread_func(void *arg) {
 	}
 
 	resource_lock.lock();
-	for (auto i : requested_urls) {
+	for (auto &i : requested_urls) {
 		if (i.second.is_loaded) {
 			Draw_c2d_image_free(i.second.data.data);
 		}
