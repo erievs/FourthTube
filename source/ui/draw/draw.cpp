@@ -647,6 +647,7 @@ Result_with_string Draw_load_kanji_samples(void) {
 Result_with_string Draw_init(bool wide) {
 	Result_with_string result;
 	gfxInitDefault();
+	gfxSet3D(false);
 	gfxSetWide(wide);
 	C3D_Init(C3D_DEFAULT_CMDBUF_SIZE);
 	C2D_Init(C2D_DEFAULT_MAX_OBJECTS);
@@ -694,17 +695,20 @@ Result_with_string Draw_init(bool wide) {
 }
 
 void Draw_reinit(bool wide, bool stereo3d) {
-	C2D_Fini();
-	C3D_Fini();
-	// gfxExit();
+	for (int i = 0; i < 3; i++) {
+		if (screen[i]) {
+			C3D_RenderTargetDelete(screen[i]);
+			screen[i] = NULL;
+		}
+	}
 
-	// gfxInitDefault();
-	gfxSetWide(wide);
-	gfxSet3D(stereo3d);
+	if (stereo3d) {
+		gfxSet3D(true);
+	} else {
+		gfxSet3D(false);
+		gfxSetWide(wide);
+	}
 
-	C3D_Init(C3D_DEFAULT_CMDBUF_SIZE);
-	C2D_Init(C2D_DEFAULT_MAX_OBJECTS);
-	C2D_Prepare();
 	screen[0] = C2D_CreateScreenTarget(GFX_TOP, GFX_LEFT);
 	screen[1] = C2D_CreateScreenTarget(GFX_TOP, GFX_RIGHT);
 	screen[2] = C2D_CreateScreenTarget(GFX_BOTTOM, GFX_LEFT);

@@ -357,9 +357,9 @@ debug_info_view =
 	if (var_3d_mode != view.selected_button) {
 		var_3d_mode = view.selected_button;
 		if (var_3d_mode) {
-			gfxSet3D(true);
+			Draw_reinit(false, true);
 		} else {
-			gfxSetWide(true);
+			Draw_reinit(var_model != CFG_MODEL_2DS, false);
 		}
 		misc_tasks_request(TASK_SAVE_SETTINGS);
 	}
@@ -1968,10 +1968,23 @@ debug_info_view =
     u32 video_get_top_screen_background_color() {
 	    return vid_play_request && network_decoder.ready && !audio_only_mode ? DEF_DRAW_BLACK : DEFAULT_BACK_COLOR;
     }
-    void video_draw_video_frame() {
+    static void video_draw_video_frame_eye(int eye) {
 	    int texture_index = !texture_index_head;
 	    if (vid_play_request && network_decoder.ready && !audio_only_mode) {
-		    Draw_texture(vid_image[texture_index].c2d, vid_x, vid_y, vid_tex_width[texture_index] * vid_zoom,
+		    C2D_Image img = vid_image[texture_index].c2d;
+		    Tex3DS_SubTexture subtex;
+		    if (var_3d_mode && img.subtex) {
+			    subtex = *img.subtex;
+			    float mid_u = (subtex.left + subtex.right) * 0.5f;
+			    subtex.width = vid_tex_width[texture_index] / 2;
+			    if (eye == 0) {
+				    subtex.right = mid_u;
+			    } else {
+				    subtex.left = mid_u;
+			    }
+			    img.subtex = &subtex;
+		    }
+		    Draw_texture(img, vid_x, vid_y, vid_tex_width[texture_index] * vid_zoom,
 		                 vid_tex_height[texture_index] * vid_zoom);
 		    caption_overlay_view->cur_timestamp = vid_current_pos;
 		    caption_overlay_view->draw();
@@ -1989,19 +2002,25 @@ debug_info_view =
 		    vid_y += 15;
 	    }
 
-		Draw_screen_ready(0, video_get_top_screen_background_color());
-	    video_draw_video_frame();
-		if (var_3d_mode) {
-			vid_x = (800 - (vid_width_org * vid_zoom)) / 2;
-			Draw_screen_ready(1, video_get_top_screen_background_color());
-	    	video_draw_video_frame();
-		}
-	    logger.draw();
-	    if (video_should_draw_top_bar()) {
-		    Draw_top_ui();
-	    }
-	    if (var_debug_mode) {
-		    Draw_debug_info();
+	    auto draw_top_overlays = []() {
+		    logger.draw();
+		    if (video_should_draw_top_bar()) {
+			    Draw_top_ui();
+		    }
+		    if (var_debug_mode) {
+			    Draw_debug_info();
+		    }
+	    };
+
+	    u32 bg_color = video_get_top_screen_background_color();
+	    Draw_screen_ready(0, bg_color);
+	    video_draw_video_frame_eye(0);
+	    draw_top_overlays();
+
+	    if (var_3d_mode && osGet3DSliderState() > 0.0f) {
+		    Draw_screen_ready(1, bg_color);
+		    video_draw_video_frame_eye(1);
+		    draw_top_overlays();
 	    }
     }
 
