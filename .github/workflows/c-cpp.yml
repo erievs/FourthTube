@@ -34,4 +34,5 @@ jobs:
         path: |
           FourthTube.3dsx
           FourthTube.cia
+          FourthTube.elf
         if-no-files-found: error
