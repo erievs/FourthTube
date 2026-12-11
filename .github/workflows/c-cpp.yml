@@ -16,7 +16,7 @@ jobs:
     - uses: actions/checkout@v4
     - name: Install makerom and bannertool
       run: |
-        set -euo pipefail
+        set -eu
         apt-get update && apt-get install -y --no-install-recommends curl unzip ca-certificates
         curl -fsSL "https://github.com/3DSGuy/Project_CTR/releases/download/makerom-v0.19.0/makerom-v0.19.0-ubuntu_x86_64.zip" -o /tmp/makerom.zip
         unzip -o /tmp/makerom.zip makerom -d /usr/local/bin
