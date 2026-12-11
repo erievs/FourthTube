@@ -189,8 +189,7 @@ endif
 .PHONY: all clean
 
 #---------------------------------------------------------------------------------
-MAKEROM      ?= resource/tools/makerom
-MAKEROM_WIN      ?= resource/tools/makerom.exe
+MAKEROM      ?= makerom
 MAKEROM_ARGS := -elf "$(OUTPUT).elf" -rsf "$(RSF_PATH)" -banner "$(BUILD)/banner.bnr" -icon "$(BUILD)/icon.icn" -DAPP_TITLE="$(APP_TITLE)" -DAPP_PRODUCT_CODE="$(PRODUCT_CODE)" -DAPP_UNIQUE_ID="$(UNIQUE_ID)"
 
 ifneq ($(strip $(LOGO)),)
@@ -200,8 +199,7 @@ ifneq ($(strip $(ROMFS)),)
 	MAKEROM_ARGS	+=	 -DAPP_ROMFS="$(ROMFS)"
 endif
 
-BANNERTOOL   ?= resource/tools/bannertool
-BANNERTOOL_WIN   ?= resource/tools/bannertool.exe
+BANNERTOOL   ?= bannertool
 
 ifeq ($(suffix $(BANNER_IMAGE)),.cgfx)
 	BANNER_IMAGE_ARG := -ci
@@ -222,16 +220,20 @@ all: $(BUILD) $(GFXBUILD) $(DEPSDIR) $(ROMFS_T3XFILES) $(T3XHFILES) $(OBJDIRS)
 	@echo Building 3dsx...
 	@$(MAKE) -j10 -s --no-print-directory -C $(BUILD) -f $(CURDIR)/Makefile
 	@echo
-	@echo Building cia...
-ifeq ($(OS),Windows_NT)
-	@$(BANNERTOOL_WIN) makebanner $(BANNER_IMAGE_ARG) $(BANNER_IMAGE) $(BANNER_AUDIO_ARG) $(BANNER_AUDIO) -o $(BUILD)/banner.bnr
-	@$(BANNERTOOL_WIN) makesmdh -s "$(APP_TITLE)" -l "$(APP_DESCRIPTION)" -p "$(APP_AUTHOR)" -i $(APP_ICON) -o $(BUILD)/icon.icn
-	@$(MAKEROM_WIN) -f cia -o $(OUTPUT).cia -target t -exefslogo $(MAKEROM_ARGS) -ver $(APP_VER)
-else
-	@$(BANNERTOOL) makebanner $(BANNER_IMAGE_ARG) $(BANNER_IMAGE) $(BANNER_AUDIO_ARG) $(BANNER_AUDIO) -o $(BUILD)/banner.bnr
-	@$(BANNERTOOL) makesmdh -s "$(APP_TITLE)" -l "$(APP_DESCRIPTION)" -p "$(APP_AUTHOR)" -i $(APP_ICON) -o $(BUILD)/icon.icn
-	@$(MAKEROM) -f cia -o $(OUTPUT).cia -target t -exefslogo $(MAKEROM_ARGS) -ver $(APP_VER)
-endif
+	@MISSING=""; \
+	command -v "$(BANNERTOOL)" >/dev/null 2>&1 || MISSING="$$MISSING bannertool"; \
+	command -v "$(MAKEROM)" >/dev/null 2>&1 || MISSING="$$MISSING makerom"; \
+	if [ -n "$$MISSING" ]; then \
+		printf "\033[1;31mWarning: Missing required tool(s) in PATH:%s\n" "$$MISSING"; \
+		printf "Skipping .cia build. Please download and add them to your PATH:\n"; \
+		printf "  - makerom:    https://github.com/3DSGuy/Project_CTR/releases/tag/makerom-v0.19.0\n"; \
+		printf "  - bannertool: https://github.com/carstene1ns/3ds-bannertool/releases/tag/1.2.3\033[0m\n"; \
+	else \
+		echo "Building cia..."; \
+		"$(BANNERTOOL)" makebanner $(BANNER_IMAGE_ARG) $(BANNER_IMAGE) $(BANNER_AUDIO_ARG) $(BANNER_AUDIO) -o $(BUILD)/banner.bnr && \
+		"$(BANNERTOOL)" makesmdh -s "$(APP_TITLE)" -l "$(APP_DESCRIPTION)" -p "$(APP_AUTHOR)" -i $(APP_ICON) -o $(BUILD)/icon.icn && \
+		"$(MAKEROM)" -f cia -o $(OUTPUT).cia -target t -exefslogo $(MAKEROM_ARGS) -ver $(APP_VER); \
+	fi
 
 $(BUILD):
 	@mkdir -p $@

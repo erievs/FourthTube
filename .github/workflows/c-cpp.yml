@@ -14,6 +14,17 @@ jobs:
 
     steps:
     - uses: actions/checkout@v4
+    - name: Install makerom and bannertool
+      run: |
+        set -euo pipefail
+        apt-get update && apt-get install -y --no-install-recommends curl unzip ca-certificates
+        curl -fsSL "https://github.com/3DSGuy/Project_CTR/releases/download/makerom-v0.19.0/makerom-v0.19.0-ubuntu_x86_64.zip" -o /tmp/makerom.zip
+        unzip -o /tmp/makerom.zip makerom -d /usr/local/bin
+        chmod +x /usr/local/bin/makerom
+        curl -fsSL "https://github.com/carstene1ns/3ds-bannertool/releases/download/1.2.3/bannertool-1.2.3-linux.tar.gz" -o /tmp/bannertool.tar.gz
+        tar -xzf /tmp/bannertool.tar.gz --strip-components=1 -C /usr/local/bin bannertool-1.2.3-linux/bannertool
+        chmod +x /usr/local/bin/bannertool
+        rm -f /tmp/makerom.zip /tmp/bannertool.tar.gz
     - name: make
       run: make
     - name: Upload binary
@@ -23,3 +34,4 @@ jobs:
         path: |
           FourthTube.3dsx
           FourthTube.cia
+        if-no-files-found: error
