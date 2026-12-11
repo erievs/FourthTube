@@ -14,17 +14,36 @@ jobs:
 
     steps:
     - uses: actions/checkout@v4
-    - name: Install makerom and bannertool
+    - name: Cache makerom and bannertool
+      id: cache-tools
+      uses: actions/cache@v4
+      with:
+        path: ~/.local/bin
+        key: 3ds-tools-makerom-v0.19.0-bannertool-1.2.3
+    - name: Build makerom and bannertool
+      if: steps.cache-tools.outputs.cache-hit != 'true'
       run: |
         set -eu
-        apt-get update && apt-get install -y --no-install-recommends curl unzip ca-certificates
-        curl -fsSL "https://github.com/3DSGuy/Project_CTR/releases/download/makerom-v0.19.0/makerom-v0.19.0-ubuntu_x86_64.zip" -o /tmp/makerom.zip
-        unzip -o /tmp/makerom.zip makerom -d /usr/local/bin
-        chmod +x /usr/local/bin/makerom
-        curl -fsSL "https://github.com/carstene1ns/3ds-bannertool/releases/download/1.2.3/bannertool-1.2.3-linux.tar.gz" -o /tmp/bannertool.tar.gz
-        tar -xzf /tmp/bannertool.tar.gz --strip-components=1 -C /usr/local/bin bannertool-1.2.3-linux/bannertool
-        chmod +x /usr/local/bin/bannertool
-        rm -f /tmp/makerom.zip /tmp/bannertool.tar.gz
+        apt-get update && apt-get install -y --no-install-recommends build-essential curl ca-certificates
+        mkdir -p ~/.local/bin /tmp/3ds-tools-build
+        cd /tmp/3ds-tools-build
+        curl -fsSL "https://github.com/3DSGuy/Project_CTR/archive/refs/tags/makerom-v0.19.0.tar.gz" | tar -xz
+        make -C Project_CTR-makerom-v0.19.0/makerom deps
+        make -C Project_CTR-makerom-v0.19.0/makerom
+        install -m 755 Project_CTR-makerom-v0.19.0/makerom/bin/makerom ~/.local/bin/makerom
+        curl -fsSL "https://github.com/carstene1ns/3ds-bannertool/archive/refs/tags/1.2.3.tar.gz" | tar -xz
+        g++ -std=c++17 -O2 -DVERSION=\"1.2.3\" \
+          -DSTBI_ONLY_PNG -DSTBI_NO_LINEAR -DSTBI_NO_STDIO \
+          -DSTB_VORBIS_NO_PUSHDATA_API -DSTB_VORBIS_NO_STDIO \
+          -DDR_WAV_NO_STDIO \
+          -I3ds-bannertool-1.2.3/source -I3ds-bannertool-1.2.3/source/pc \
+          3ds-bannertool-1.2.3/source/*.cpp \
+          3ds-bannertool-1.2.3/source/3ds/*.cpp \
+          3ds-bannertool-1.2.3/source/pc/*.cpp \
+          -o ~/.local/bin/bannertool
+        rm -rf /tmp/3ds-tools-build
+    - name: Add tools to PATH
+      run: echo "$HOME/.local/bin" >> "$GITHUB_PATH"
     - name: make
       run: make
     - name: Upload binary
