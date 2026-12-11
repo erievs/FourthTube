@@ -17,9 +17,9 @@ If you find one of those, it would be helpful to open an issue on this GitHub re
 
   [WindowsServer2003](https://github.com/windows-server-2003) - The creator of ThirdTube.
 
-  [Smu1zel](https://github.com/Smu1zel) - Figured out the line of code that needed to be changed and tested the change out, fixing the app after it stopped working in 2024.
+  [Smu1zel](https://github.com/Smu1zel) - General project maintenance and fixes (including the 2024 API changes).
 
-  [NCP 3.0](https://github.com/erievs) - Fixing the app after it stopped working in 2024.
+  [NCP 3.0](https://github.com/erievs) - General project maintenance and fixes (including the 2024 API changes).
 
   [5GBurrito](https://github.com/5GBurrito) - Minor changes (project manager?).
 
