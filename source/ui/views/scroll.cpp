@@ -159,8 +159,8 @@ void ScrollView::update_scroller(Hid_info key) {
 void ScrollView::draw_slider_bar() const {
 	float displayed_height = y1 - y0;
 	if (content_height > displayed_height) {
-		float bar_len = displayed_height * displayed_height / content_height;
-		float bar_pos = (float)offset / content_height * displayed_height;
+		float bar_len = displayed_height * displayed_height / (float)content_height;
+		float bar_pos = (float)offset / (float)content_height * displayed_height;
 		Draw_texture(var_square_image[0], DEF_DRAW_GRAY, x1 - 3, y0 + bar_pos, 3, bar_len);
 	}
 
