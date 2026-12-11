@@ -111,8 +111,6 @@ by Tencent and Milo Yip under MIT License
 by devkitPro under zlib License  
 ### [libcurl](https://curl.se/)
 by Daniel Stenberg and many contributors under the curl License  
-### [libbrotli](https://github.com/google/brotli)  
-by the Brotli Authors under MIT license
 ### [stb](https://github.com/nothings/stb/)
 by Sean Barrett under MIT License and Public Domain  
 

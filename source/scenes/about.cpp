@@ -43,7 +43,6 @@ const std::vector<std::pair<std::string, std::vector<std::string>>> third_party_
     {"rapidjson", {"by Tencent and Milo Yip under MIT license"}},
     {"libctru", {"by devkitPro under zlib License"}},
     {"libcurl", {"by Daniel Stenberg and many contributors", "under the curl license"}},
-    {"libbrotli", {"by the Brotli Authors under the MIT license"}},
     {"stb", {"by Sean Barrett under MIT License"}},
     {"returndislikeapi", {"https://returnyoutubedislike.com"}}};
 

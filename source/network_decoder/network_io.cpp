@@ -123,14 +123,12 @@ static int curl_debug_callback_func(CURL *handle, curl_infotype type, char *data
 void NetworkSessionList::curl_add_request(const HttpRequest &request, NetworkResult *res) {
 	if (!curl_multi) {
 		curl_multi = curl_multi_init();
-		curl_multi_setopt(curl_multi, CURLMOPT_PIPELINING, CURLPIPE_MULTIPLEX);
 	}
 	CURL *curl;
 	curl = curl_easy_init();
 	curl_easy_setopt(curl, CURLOPT_SSL_VERIFYPEER, 0L);
 	curl_easy_setopt(curl, CURLOPT_BUFFERSIZE, 102400L);
-	curl_easy_setopt(curl, CURLOPT_ACCEPT_ENCODING, "br");
-	curl_easy_setopt(curl, CURLOPT_HTTP_VERSION, (long)CURL_HTTP_VERSION_2TLS);
+	curl_easy_setopt(curl, CURLOPT_ACCEPT_ENCODING, "gzip");
 	curl_easy_setopt(curl, CURLOPT_WRITEFUNCTION, curl_receive_data_callback_func);
 	curl_easy_setopt(curl, CURLOPT_HEADERFUNCTION, curl_receive_headers_callback_func);
 	curl_easy_setopt(curl, CURLOPT_SOCKOPTFUNCTION, curl_set_socket_options);
@@ -142,7 +140,6 @@ void NetworkSessionList::curl_add_request(const HttpRequest &request, NetworkRes
 	char *curl_errbuf = (char *)malloc(CURL_ERROR_SIZE);
 	memset(curl_errbuf, 0, CURL_ERROR_SIZE);
 	curl_easy_setopt(curl, CURLOPT_ERRORBUFFER, curl_errbuf);
-	curl_easy_setopt(curl, CURLOPT_PIPEWAIT, 1L);
 	// curl_easy_setopt(curl, CURLOPT_TIMEOUT, timeout);
 
 	curl_easy_setopt(curl, CURLOPT_WRITEDATA, &res->data);
