@@ -234,7 +234,10 @@ CURLMcode NetworkSessionList::curl_perform_requests() {
 			return res;
 		}
 		if (running_request_num) {
-			curl_multi_poll(curl_multi, NULL, 0, 10000, NULL);
+			// Use a short poll timeout (50 ms) because 3DS soc:u poll() can miss wakeup
+			// events during non-blocking TLS handshakes under libcurl 8.x, which previously
+			// stalled for the full 10000 ms timeout until the peer closed the connection (EOF).
+			curl_multi_poll(curl_multi, NULL, 0, 50, NULL);
 		}
 		if (exiting) {
 			for (auto &i : curl_requests) {
