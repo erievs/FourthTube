@@ -1,7 +1,7 @@
 You need:
 
  - devkitPro with devkitARM r63 or higher (older versions are untested)
- - ```3ds-curl```, ```3ds-zlib```, and ```3ds-mbedtls``` installed in portlibs of devkitPro  
+ - ```3ds-curl```, ```3ds-libjpeg-turbo```, ```3ds-libpng```, ```3ds-zlib```, and ```3ds-mbedtls``` installed in portlibs of devkitPro  
    You can install them by opening devkitPro msys2 and typing ```pacman -S [package name]```.
  - To build the `.cia` file (optional if you only need `.3dsx`), download the following tools and place them in a directory on your `PATH`:
    - [makerom](https://github.com/3DSGuy/Project_CTR/releases/tag/makerom-v0.19.0)

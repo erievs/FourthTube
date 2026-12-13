@@ -111,8 +111,10 @@ by Tencent and Milo Yip under MIT License
 by devkitPro under zlib License  
 ### [libcurl](https://curl.se/)
 by Daniel Stenberg and many contributors under the curl License  
-### [stb](https://github.com/nothings/stb/)
-by Sean Barrett under MIT License and Public Domain  
+### [libjpeg-turbo](https://libjpeg-turbo.org/)
+under the IJG, Modified (3-clause) BSD, and zlib Licenses  
+### [libpng](http://www.libpng.org/pub/png/libpng.html)
+by the PNG Reference Library Authors under the libpng License  
 
 ## Archived ThirdTube credits
 * Core 2 Extreme  

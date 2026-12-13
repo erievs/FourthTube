@@ -43,7 +43,8 @@ const std::vector<std::pair<std::string, std::vector<std::string>>> third_party_
     {"rapidjson", {"by Tencent and Milo Yip under MIT license"}},
     {"libctru", {"by devkitPro under zlib License"}},
     {"libcurl", {"by Daniel Stenberg and many contributors", "under the curl license"}},
-    {"stb", {"by Sean Barrett under MIT License"}},
+    {"libjpeg-turbo", {"under IJG / Modified BSD / zlib licenses"}},
+    {"libpng", {"by the PNG Reference Library Authors", "under the libpng license"}},
     {"returndislikeapi", {"https://returnyoutubedislike.com"}}};
 
 int CONTENT_Y_HIGH = 240;
