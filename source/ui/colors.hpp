@@ -1,4 +1,5 @@
 #pragma once
+#include "ui/theme.hpp"
 
 // abgr8888 color
 // COLOR_GRAY(0xFF) = WHITE, COLOR_GRAY(0x00) = BLACK
@@ -27,13 +28,13 @@
 #define COLOR_LIGHT_BLUE 0xFFEEAAAA
 #define COLOR_LIGHT_GREEN 0xFFAAEEAA
 
-#define COLOR_LINK 0xFFCB6600
+#define COLOR_LINK (g_theme.link)
 
-#define DEFAULT_TEXT_COLOR (var_night_mode ? COLOR_GRAY(0xFF) : COLOR_GRAY(0x00))
-#define LIGHT0_TEXT_COLOR (var_night_mode ? COLOR_GRAY(0xCC) : COLOR_GRAY(0x33))
-#define LIGHT1_TEXT_COLOR (var_night_mode ? COLOR_GRAY(0xA0) : COLOR_GRAY(0x77))
-#define DEFAULT_BACK_COLOR (var_night_mode ? COLOR_GRAY(0x00) : COLOR_GRAY(0xFF))
-#define LIGHT0_BACK_COLOR (var_night_mode ? COLOR_GRAY(0x22) : COLOR_GRAY(0xDD))
-#define LIGHT1_BACK_COLOR (var_night_mode ? COLOR_GRAY(0x50) : COLOR_GRAY(0xAA))
-#define LIGHT2_BACK_COLOR (var_night_mode ? COLOR_GRAY(0x70) : COLOR_GRAY(0x77))
-#define LIGHT3_BACK_COLOR (var_night_mode ? COLOR_GRAY(0xA0) : COLOR_GRAY(0x33))
+#define DEFAULT_TEXT_COLOR (g_theme.text)
+#define LIGHT0_TEXT_COLOR (g_theme.text_secondary)
+#define LIGHT1_TEXT_COLOR (g_theme.text_muted)
+#define DEFAULT_BACK_COLOR (g_theme.background)
+#define LIGHT0_BACK_COLOR (g_theme.surface_0)
+#define LIGHT1_BACK_COLOR (g_theme.surface_1)
+#define LIGHT2_BACK_COLOR (g_theme.surface_2)
+#define LIGHT3_BACK_COLOR (g_theme.surface_3)

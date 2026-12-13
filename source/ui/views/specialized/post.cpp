@@ -77,7 +77,7 @@ void PostView::draw_() const {
 		}
 		cur_y += SMALL_MARGIN;
 
-		Draw_texture(var_texture_thumb_up[var_night_mode], content_x_pos(), cur_y, 16, 16);
+		Draw_texture(var_texture_thumb_up[g_theme.dark_icons ? 1 : 0], content_x_pos(), cur_y, 16, 16);
 		Draw(upvote_str, content_x_pos() + 16 + SMALL_MARGIN, cur_y + 1, 0.44, 0.44, LIGHT1_TEXT_COLOR);
 		cur_y += 16 + SMALL_MARGIN;
 

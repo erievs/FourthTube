@@ -61,7 +61,15 @@ void load_settings() {
 	var_full_screen_mode = load_int("full_screen_mode", 0);
 	var_full_dislike_like_count = load_int("full_dislike_like_count", 0);
 	var_hide_pointer = load_int("hide_pointer", 0);
-	var_night_mode = load_int("dark_theme", 0);
+	if (settings.count("theme")) {
+		var_theme = load_string("theme", "light");
+		if (var_theme != "light" && var_theme != "dark" && var_theme != "custom") {
+			var_theme = "light";
+		}
+	} else {
+		// Migrate legacy dark_theme setting from older config files
+		var_theme = load_int("dark_theme", 0) ? "dark" : "light";
+	}
 	var_disable_pull_to_refresh = load_int("disable_pull_to_refresh", 0);
 	var_community_image_size =
 	    std::min(COMMUNITY_IMAGE_SIZE_MAX,
@@ -85,6 +93,7 @@ void load_settings() {
 		var_dpad_scroll_speed1_threshold = var_dpad_scroll_speed1_threshold_legacy;
 	}
 
+	theme_apply(var_theme);
 	Util_cset_set_wifi_state(true);
 	Util_cset_set_screen_brightness(true, true, var_lcd_brightness);
 	youtube_change_content_language(var_lang_content);
@@ -112,7 +121,7 @@ void save_settings() {
 	add_int("full_screen_mode", var_full_screen_mode);
 	add_int("full_dislike_like_count", var_full_dislike_like_count);
 	add_int("hide_pointer", var_hide_pointer);
-	add_int("dark_theme", var_night_mode);
+	add_str("theme", var_theme);
 	add_int("disable_pull_to_refresh", var_disable_pull_to_refresh);
 	add_int("community_image_size", var_community_image_size);
 	add_int("autoplay_level", var_autoplay_level);

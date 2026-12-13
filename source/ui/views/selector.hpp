@@ -107,10 +107,10 @@ struct SelectorView : public FixedSizeView {
 		}
 
 		if (isBoolean_ && selected_button == 0) {
-			Draw_texture(var_square_image[0], DEF_DRAW_WEAK_RED, button_x_left(selected_button), button_y_pos(),
+			Draw_texture(var_square_image[0], g_theme.accent_negative, button_x_left(selected_button), button_y_pos(),
 			             button_x_size(), button_y_size());
 		} else {
-			Draw_texture(var_square_image[0], DEF_DRAW_WEAK_GREEN, button_x_left(selected_button), button_y_pos(),
+			Draw_texture(var_square_image[0], g_theme.accent_positive, button_x_left(selected_button), button_y_pos(),
 			             button_x_size(), button_y_size());
 		}
 		for (int i = 0; i < button_num; i++) {

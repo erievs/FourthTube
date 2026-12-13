@@ -41,13 +41,13 @@ static bool holding_touch = false;
 
 static OverlayDialogView *dialog_view = (new OverlayDialogView(0, 0, 320, 240));
 
-#define menu_icon_background_color COLOR_GRAY(var_night_mode ? 0x3F : 0xC0)
-#define menu_icon_background_color_selected COLOR_GRAY(var_night_mode ? 0x5F : 0xA0)
-#define menu_icon_line_color COLOR_GRAY(var_night_mode ? 0xCC : 0x33)
+#define menu_icon_background_color (g_theme.menu_bg)
+#define menu_icon_background_color_selected (g_theme.menu_bg_selected)
+#define menu_icon_line_color (g_theme.menu_line)
 #define menu_content_background_color menu_icon_background_color
-#define menu_content_background_color_selected COLOR_GRAY(var_night_mode ? 0x5F : 0xA0)
+#define menu_content_background_color_selected (g_theme.menu_bg_selected)
 #define menu_content_string_color DEFAULT_TEXT_COLOR
-#define menu_content_border_color COLOR_GRAY(var_night_mode ? 0x22 : 0xDD)
+#define menu_content_border_color (g_theme.menu_border)
 
 static bool in_icon(int x, int y) {
 	return x >= menu_icon_x && x < menu_icon_x + OVERLAY_MENU_ICON_SIZE && y >= menu_icon_y &&

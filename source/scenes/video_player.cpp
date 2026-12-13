@@ -997,12 +997,12 @@ debug_info_view =
 			            ->set_draw([](const CustomView &view) {
 				            int y = view.y0;
 				            float x = view.x0 + SMALL_MARGIN;
-				            Draw_texture(var_texture_thumb_up[var_night_mode], x, y, 16, 16);
+				            Draw_texture(var_texture_thumb_up[g_theme.dark_icons ? 1 : 0], x, y, 16, 16);
 				            x += 16 + SMALL_MARGIN;
 				            Draw(cur_video_info.like_count_str, x, y, 0.5, 0.5, LIGHT0_TEXT_COLOR);
 				            x += Draw_get_width(cur_video_info.like_count_str, 0.5) + SMALL_MARGIN * 2;
 
-				            Draw_texture(var_texture_thumb_down[var_night_mode], x, y, 16, 16);
+				            Draw_texture(var_texture_thumb_down[g_theme.dark_icons ? 1 : 0], x, y, 16, 16);
 				            x += 16 + SMALL_MARGIN;
 				            Draw(cur_video_info.dislike_count_str, x, y, 0.5, 0.5, LIGHT0_TEXT_COLOR);
 			            }),
@@ -1218,16 +1218,12 @@ debug_info_view =
 			        (new TextView(0, 0, 160, DEFAULT_FONT_INTERVAL))
 			            ->set_text(cur_lang.name)
 			            ->set_text_offset(0.0, -1.0)
-			            ->set_get_background_color([cur_lang](const View &view) {
+			            ->set_get_background_color([cur_lang](const View &view) -> u32 {
 				            if (cur_lang.id == selected_base_lang) {
 					            return COLOR_GRAY(0x80);
 				            } else {
-					            int darkness = std::min<int>(
-					                0xFF, 0xD0 + 0x30 * (1 - std::min(1.0, 0.15 * view.view_holding_time)));
-					            if (var_night_mode) {
-						            darkness = 0xFF - darkness;
-					            }
-					            return COLOR_GRAY(darkness);
+					            return theme_lerp_color(g_theme.background, g_theme.background_pressed,
+					                                    std::min(1.0, 0.15 * view.view_holding_time));
 				            }
 			            })
 			            ->set_on_view_released([cur_lang](View &view) { selected_base_lang = cur_lang.id; }));
@@ -1257,15 +1253,12 @@ debug_info_view =
 	    auto &cur_lang = tmp_video_info.caption_translation_languages[i];
 	    TextView *cur_option_view =
 	        (new TextView(0, 0, 160, DEFAULT_FONT_INTERVAL))->set_text(cur_lang.name)->set_text_offset(0.0, -1.0);
-	    cur_option_view->set_get_background_color([cur_lang](const View &view) {
+	    cur_option_view->set_get_background_color([cur_lang](const View &view) -> u32 {
 		    if (cur_lang.id == selected_translation_lang) {
 			    return COLOR_GRAY(0x80);
 		    } else {
-			    int darkness = std::min<int>(0xFF, 0xD0 + 0x30 * (1 - std::min(1.0, 0.15 * view.view_holding_time)));
-			    if (var_night_mode) {
-				    darkness = 0xFF - darkness;
-			    }
-			    return COLOR_GRAY(darkness);
+			    return theme_lerp_color(g_theme.background, g_theme.background_pressed,
+			                            std::min(1.0, 0.15 * view.view_holding_time));
 		    }
 	    });
 	    cur_option_view->set_on_view_released([cur_lang](View &view) { selected_translation_lang = cur_lang.id; });
@@ -1989,7 +1982,7 @@ debug_info_view =
 		    caption_overlay_view->cur_timestamp = vid_current_pos;
 		    caption_overlay_view->draw();
 	    } else {
-		    Draw_texture(vid_banner[var_night_mode], 0, 15, 400, 225);
+		    Draw_texture(vid_banner[g_theme.dark_icons ? 1 : 0], 0, 15, 400, 225);
 	    }
     }
     void video_draw_top_screen() {

@@ -559,16 +559,22 @@ void Sem_init(void) {
 								misc_tasks_request(TASK_SAVE_SETTINGS);
 							}
 						}),
-					// Dark theme
-					(new SelectorView(0, 0, 320, 35, true))
+					// Theme
+					(new DropdownView(0, 0, 320))
 						->set_texts({
-							(std::function<std::string ()>) []() { return LOCALIZED(OFF); },
-							(std::function<std::string ()>) []() { return LOCALIZED(ON); }
-						}, var_night_mode)
-						->set_title([](const SelectorView &) { return LOCALIZED(DARK_THEME); })
-						->set_on_change([](const SelectorView &view) {
-							if (var_night_mode != view.selected_button) {
-								var_night_mode = view.selected_button;
+							"Light",
+							"Dark",
+							"Custom"
+						}, var_theme == "dark" ? 1 : (var_theme == "custom" ? 2 : 0))
+						->set_title("Theme")
+						->set_on_change([](const DropdownView &view) {
+							static const char *const theme_ids[] = {"light", "dark", "custom"};
+							std::string next_theme = theme_ids[view.selected_index];
+							bool changed = (var_theme != next_theme);
+							var_theme = next_theme;
+							theme_apply(var_theme);
+							var_need_refresh = true;
+							if (changed) {
 								misc_tasks_request(TASK_SAVE_SETTINGS);
 							}
 						}),

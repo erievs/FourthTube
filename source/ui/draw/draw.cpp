@@ -585,13 +585,9 @@ void Draw_line(float x_0, float y_0, int abgr8888_0, float x_1, float y_1, int a
 }
 
 void Draw_debug_info(void) {
-	int color = DEF_DRAW_BLACK;
+	int color = DEFAULT_TEXT_COLOR;
 	Hid_info key;
 	Util_hid_query_key_state(&key);
-
-	if (var_night_mode) {
-		color = DEF_DRAW_WHITE;
-	}
 
 	Draw_texture(var_square_image[0], DEF_DRAW_WEAK_BLUE, 0.0, 18.0, 70.0, 140.0);
 	Draw_texture(var_square_image[0], DEF_DRAW_WEAK_BLUE, 0.0, 158.0, 110.0, 80.0);

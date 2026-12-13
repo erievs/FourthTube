@@ -1,0 +1,22 @@
+{
+  "name": "Dark",
+  "dark_icons": true,
+  "colors": {
+    "text": "#FFFFFF",
+    "text_secondary": "#CCCCCC",
+    "text_muted": "#A0A0A0",
+    "background": "#000000",
+    "background_pressed": "#2F2F2F",
+    "surface_0": "#222222",
+    "surface_1": "#505050",
+    "surface_2": "#707070",
+    "surface_3": "#A0A0A0",
+    "link": "#0066CB",
+    "accent_positive": "#00FF0050",
+    "accent_negative": "#FF000050",
+    "menu_bg": "#3F3F3F",
+    "menu_bg_selected": "#5F5F5F",
+    "menu_line": "#CCCCCC",
+    "menu_border": "#222222"
+  }
+}
