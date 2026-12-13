@@ -2,6 +2,7 @@
 #include "views/view.hpp"
 #include "views/bar.hpp"
 #include "views/selector.hpp"
+#include "views/dropdown.hpp"
 #include "views/scroll.hpp"
 #include "views/vertical_list.hpp"
 #include "views/horizontal_list.hpp"

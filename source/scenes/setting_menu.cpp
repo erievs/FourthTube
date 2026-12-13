@@ -454,7 +454,7 @@ void Sem_init(void) {
 			(new ScrollView(0, 0, 320, 0))
 				->set_views({
 					// UI language
-					(new GridSelectorView(0, 0, 320, 70, false))
+					(new DropdownView(0, 0, 320))
 						->set_texts({
 							"English",
 							"日本語",
@@ -463,10 +463,9 @@ void Sem_init(void) {
 							"Italiano",
 							"Español"
 						}, get_language_index(languages_ui, var_lang))
-						->set_row_counts({3, 3})
-						->set_title([](const GridSelectorView &) { return LOCALIZED(UI_LANGUAGE); })
-						->set_on_change([](const GridSelectorView &view) {
-							auto next_lang = languages_ui[view.selected_button];
+						->set_title([](const DropdownView &) { return LOCALIZED(UI_LANGUAGE); })
+						->set_on_change([](const DropdownView &view) {
+							auto next_lang = languages_ui[view.selected_index];
 							if (var_lang != next_lang) {
 								var_lang = next_lang;
 								misc_tasks_request(TASK_RELOAD_STRING_RESOURCE);
@@ -474,7 +473,7 @@ void Sem_init(void) {
 							}
 						}),
 					// Content language
-					(new GridSelectorView(0, 0, 320, 70, false))
+					(new DropdownView(0, 0, 320))
 						->set_texts({
 							"English",
 							"日本語",
@@ -483,10 +482,9 @@ void Sem_init(void) {
 							"Italiano",
 							"Español"
 						}, get_language_index(languages_content, var_lang_content))
-						->set_row_counts({3, 3})
-						->set_title([](const GridSelectorView &) { return LOCALIZED(CONTENT_LANGUAGE); })
-						->set_on_change([](const GridSelectorView &view) {
-							auto next_lang = languages_content[view.selected_button];
+						->set_title([](const DropdownView &) { return LOCALIZED(CONTENT_LANGUAGE); })
+						->set_on_change([](const DropdownView &view) {
+							auto next_lang = languages_content[view.selected_index];
 							if (var_lang_content != next_lang) {
 								var_lang_content = next_lang;
 								misc_tasks_request(TASK_SAVE_SETTINGS);
