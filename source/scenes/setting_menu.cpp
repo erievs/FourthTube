@@ -827,7 +827,7 @@ void Sem_init(void) {
                     // Select app data to use
                     (new SelectorView(0, 0, 320, 35, false))
                         ->set_texts({
-                            (std::function<std::string ()>) []() { return "Android"; },
+                            (std::function<std::string ()>) []() { return "iOS Prod."; },
                             (std::function<std::string ()>) []() { return "Android VR"; },
                             (std::function<std::string ()>) []() { return "visionOS"; }
                         }, var_player_response)
