@@ -422,6 +422,34 @@ static void extract_metadata(RJson data, YouTubeVideoDetail &res) {
 						if (i.has_key("slimVideoDescriptionRenderer")) {
 							res.description = get_text_from_object(i["slimVideoDescriptionRenderer"]["description"]);
 						}
+						if (i.has_key("videoMetadataViewModel")) {
+							auto vm = i["videoMetadataViewModel"];
+							if (vm["title"].has_key("content")) {
+								res.title = vm["title"]["content"].string_value();
+							}
+						}
+						if (i.has_key("compactifyVideoActionBarViewModel")) {
+							auto header = i["compactifyVideoActionBarViewModel"]["channelBar"]
+							               ["compactChannelBarViewModel"]["channelBarHeader"]
+							               ["channelBarHeaderViewModel"];
+							if (header.is_valid()) {
+								if (header["title"].string_value() != "") {
+									res.author.name = header["title"].string_value();
+								}
+								if (header["subtitle"].string_value() != "") {
+									res.author.subscribers = header["subtitle"].string_value();
+								}
+								auto browse_id =
+								    header["onTap"]["innertubeCommand"]["browseEndpoint"]["browseId"].string_value();
+								if (browse_id != "") {
+									res.author.id = browse_id;
+								}
+								auto sources = header["avatar"]["avatarViewModel"]["image"]["sources"];
+								if (sources.is_valid()) {
+									res.author.icon_url = get_thumbnail_url_exact(sources, 72);
+								}
+							}
+						}
 					}
 				}
 			}
@@ -488,8 +516,37 @@ static void extract_metadata(RJson data, YouTubeVideoDetail &res) {
 				        .string_value();
 			}
 			if (j.has_key("videoDescriptionHeaderRenderer")) {
-				res.publish_date = get_text_from_object(j["videoDescriptionHeaderRenderer"]["publishDate"]);
-				res.views_str = get_text_from_object(j["videoDescriptionHeaderRenderer"]["views"]);
+				auto hdr = j["videoDescriptionHeaderRenderer"];
+				res.publish_date = get_text_from_object(hdr["publishDate"]);
+				res.views_str = get_text_from_object(hdr["views"]);
+				if (res.title.empty()) {
+					res.title = get_text_from_object(hdr["title"]);
+				}
+				if (res.author.name.empty()) {
+					res.author.name = get_text_from_object(hdr["channel"]);
+				}
+				if (res.author.id.empty()) {
+					res.author.id = hdr["channelNavigationEndpoint"]["browseEndpoint"]["browseId"].string_value();
+				}
+				if (res.author.icon_url.empty()) {
+					res.author.icon_url = get_thumbnail_url_exact(hdr["channelThumbnail"]["thumbnails"], 72);
+				}
+			}
+			if (j.has_key("videoDescriptionInfocardsSectionRenderer")) {
+				auto ic = j["videoDescriptionInfocardsSectionRenderer"];
+				std::string sub_text = get_text_from_object(ic["sectionSubtitle"]);
+				if (!sub_text.empty()) {
+					res.author.subscribers = sub_text;
+				}
+				if (res.author.name.empty()) {
+					res.author.name = get_text_from_object(ic["sectionTitle"]);
+				}
+				if (res.author.id.empty()) {
+					res.author.id = ic["channelEndpoint"]["browseEndpoint"]["browseId"].string_value();
+				}
+				if (res.author.icon_url.empty()) {
+					res.author.icon_url = get_thumbnail_url_exact(ic["channelAvatar"]["thumbnails"], 72);
+				}
 			}
 		}
 	}
