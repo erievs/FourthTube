@@ -1,4 +1,4 @@
-﻿#include "headers.hpp"
+#include "headers.hpp"
 
 void Logger::init() { osTickCounterStart(&stopwatch); }
 void Logger::log(LogLevel level, const std::string &str) {
@@ -15,7 +15,8 @@ void Logger::log(LogLevel level, const std::string &str) {
 	}
 	logs.push_back({acc_time, level, std::string(time_str) + " " + str.substr(0, 120)});
 	if (logs.size() > MAX_BUFFERED_LINES) {
-		logs.pop_front(), draw_offset_y--;
+		logs.pop_front();
+		draw_offset_y = std::max(0, draw_offset_y - 1);
 	}
 	if (draw_enabled) {
 		var_need_refresh = true;
@@ -31,7 +32,7 @@ void Logger::update(Hid_info key) {
 			draw_offset_y = std::max(0, draw_offset_y - 1);
 		}
 		if (key.h_c_down) {
-			draw_offset_y = std::min((int)logs.size() - 1, draw_offset_y + 1);
+			draw_offset_y = std::min(std::max(0, (int)logs.size() - 1), draw_offset_y + 1);
 		}
 		if (key.h_c_left) {
 			draw_offset_x = std::max(0.0f, draw_offset_x - XSCROLL_SPEED);
