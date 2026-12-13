@@ -1160,6 +1160,11 @@ Result_with_string NetworkDecoder::decode_audio(int *size, u8 **data, double *cu
 			}
 			auto out_frame = filter.output_frame;
 			*data = (u8 *)malloc(out_frame->nb_samples * 2 * decoder_context[AUDIO]->channels);
+			if (!*data) {
+				result.code = DEF_ERR_OUT_OF_MEMORY;
+				result.string = DEF_ERR_OUT_OF_MEMORY_STR;
+				goto cleanup;
+			}
 			*size = 2 * swr_convert(swr_context, data, out_frame->nb_samples, (const u8 **)out_frame->data,
 			                        out_frame->nb_samples);
 			*cur_pos += timestamp_offset;

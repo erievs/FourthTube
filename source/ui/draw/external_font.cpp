@@ -1,4 +1,4 @@
-﻿#include "headers.hpp"
+#include "headers.hpp"
 #include <numeric>
 
 #define DEF_EXTFONT_INIT_STR (std::string) "Extfont/Init"
@@ -135,6 +135,10 @@ struct FontTable {
 
 	void load_initial() {
 		u8 *fs_buffer = (u8 *)malloc(0x8000);
+		if (!fs_buffer) {
+			logger.error(DEF_EXTFONT_INIT_STR, "Out of memory allocating fs_buffer");
+			return;
+		}
 		u32 size_read = 0;
 		Result_with_string result;
 
@@ -155,6 +159,11 @@ struct FontTable {
 		// load characters included in the font
 		int characters = 0;
 		font_samples = (u32 *)malloc(MAX_FONT_CHARS * sizeof(u32));
+		if (!font_samples) {
+			logger.error(DEF_EXTFONT_INIT_STR, "Out of memory allocating font_samples");
+			free(fs_buffer);
+			return;
+		}
 		*font_samples = 0; // NULL character is not included in font_samples.txt, so add here
 		memset(fs_buffer, 0x0, 0x8000);
 		result = Path("romfs:/gfx/font/sample/font_samples.txt").read_file(fs_buffer, 0x8000, size_read);
@@ -352,13 +361,22 @@ struct FontTable {
 		return (get_width_by_index(index) + INTERVAL_OFFSET) * size;
 	}
 	float get_width(const std::string &s, float size) {
-		u32 *buf = (u32 *)malloc(sizeof(u32) * s.size());
+		if (s.empty()) {
+			return 0;
+		}
+		u32 stack_buf[128];
+		u32 *buf = (s.size() <= 128) ? stack_buf : (u32 *)malloc(sizeof(u32) * s.size());
+		if (!buf) {
+			return 0;
+		}
 		int char_num = parse_utf8_str_to_u32(s.c_str(), buf, s.size());
 		float res = 0;
 		for (int i = 0; i < char_num; i++) {
 			res += get_width_one(buf[i], size);
 		}
-		free(buf);
+		if (buf != stack_buf) {
+			free(buf);
+		}
 		return res;
 	}
 

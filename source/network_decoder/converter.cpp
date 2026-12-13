@@ -55,6 +55,7 @@ Result_with_string Util_converter_yuv422_to_bgr565(u8 *yuv422, u8 **bgr565, int 
 
 	*bgr565 = (u8 *)malloc(width * height * 2);
 	if (*bgr565 == NULL) {
+		sws_freeContext(sws_context);
 		result.code = DEF_ERR_OUT_OF_MEMORY;
 		result.string = DEF_ERR_OUT_OF_MEMORY_STR;
 		return result;
@@ -108,6 +109,7 @@ Result_with_string Util_converter_yuv422_to_yuv420p(u8 *yuv422, u8 **yuv420p, in
 
 	*yuv420p = (u8 *)malloc(width * height * 1.5);
 	if (*yuv420p == NULL) {
+		sws_freeContext(sws_context);
 		result.code = DEF_ERR_OUT_OF_MEMORY;
 		result.string = DEF_ERR_OUT_OF_MEMORY_STR;
 		return result;
@@ -247,6 +249,7 @@ Result_with_string Util_converter_bgr888_to_yuv420p(u8 *bgr888, u8 **yuv420p, in
 
 	*yuv420p = (u8 *)malloc(width * height * 1.5);
 	if (*yuv420p == NULL) {
+		sws_freeContext(sws_context);
 		result.code = DEF_ERR_OUT_OF_MEMORY;
 		result.string = DEF_ERR_OUT_OF_MEMORY_STR;
 		return result;
@@ -296,6 +299,8 @@ Result_with_string Util_converter_y2r_yuv420p_to_bgr565(u8 *yuv420p, u8 **bgr565
 
 	result.code = Y2RU_SetConversionParams(&y2r_parameters);
 	if (result.code != 0) {
+		free(*bgr565);
+		*bgr565 = NULL;
 		result.string = "[Error] Y2RU_SetConversionParams() failed. ";
 		return result;
 	}

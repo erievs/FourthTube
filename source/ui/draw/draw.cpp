@@ -627,6 +627,11 @@ Result_with_string Draw_load_kanji_samples(void) {
 	u8 *fs_buffer = (u8 *)malloc(0x8000);
 	u32 size_read = 0;
 	Result_with_string result;
+	if (!fs_buffer) {
+		result.code = DEF_ERR_OUT_OF_MEMORY;
+		result.string = DEF_ERR_OUT_OF_MEMORY_STR;
+		return result;
+	}
 
 	memset((void *)fs_buffer, 0x0, 0x8000);
 	result = Path("romfs:/gfx/font/sample/kanji.txt").read_file(fs_buffer, 0x8000, size_read);

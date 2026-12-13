@@ -367,6 +367,8 @@ void thumbnail_downloader_thread_func(void *arg) {
 				}
 				// channel icon : round
 				// with alpha mask
+				GPU_TEXCOLOR format = GPU_RGB565;
+				bool icon_alloc_failed = false;
 				if (info.type == ThumbnailType::ICON) {
 					u32 *rgba_data = (u32 *)malloc(w * h * 4);
 					if (rgba_data) {
@@ -394,39 +396,43 @@ void thumbnail_downloader_thread_func(void *arg) {
 						}
 						free(decoded_data);
 						decoded_data = (u8 *)rgba_data;
+						format = GPU_RGBA8;
+					} else {
+						logger.error("thumb-dl", "out of memory for icon alpha mask");
+						icon_alloc_failed = true;
 					}
 				}
 
-				Image_data result_image;
-				int texture_w = 1;
-				while (texture_w < w) {
-					texture_w <<= 1;
-				}
-				int texture_h = 1;
-				while (texture_h < h) {
-					texture_h <<= 1;
-				}
+				if (!icon_alloc_failed) {
+					Image_data result_image;
+					int texture_w = 1;
+					while (texture_w < w) {
+						texture_w <<= 1;
+					}
+					int texture_h = 1;
+					while (texture_h < h) {
+						texture_h <<= 1;
+					}
 
-				Result_with_string result;
-				GPU_TEXCOLOR format = (info.type == ThumbnailType::ICON) ? GPU_RGBA8 : GPU_RGB565;
-
-				result = Draw_c2d_image_init(&result_image, texture_w, texture_h, format);
-				if (result.code != 0) {
-					logger.error("thumb-dl", "out of linearmem");
-				} else {
-					result = Draw_set_texture_data(&result_image, decoded_data, w, h, texture_w, texture_h, format);
+					Result_with_string result;
+					result = Draw_c2d_image_init(&result_image, texture_w, texture_h, format);
 					if (result.code != 0) {
-						logger.error("thumb-dl", "Draw_set_texture_data() failed");
-						Draw_c2d_image_free(result_image);
+						logger.error("thumb-dl", "out of linearmem");
 					} else {
-						resource_lock.lock();
-						if (requested_urls.count(info.url)) { // in case the request is cancelled while downloading
-							requested_urls[info.url].is_loaded = true;
-							requested_urls[info.url].data = {w, h, texture_w, texture_h, result_image};
-						} else {
+						result = Draw_set_texture_data(&result_image, decoded_data, w, h, texture_w, texture_h, format);
+						if (result.code != 0) {
+							logger.error("thumb-dl", "Draw_set_texture_data() failed");
 							Draw_c2d_image_free(result_image);
+						} else {
+							resource_lock.lock();
+							if (requested_urls.count(info.url)) { // in case the request is cancelled while downloading
+								requested_urls[info.url].is_loaded = true;
+								requested_urls[info.url].data = {w, h, texture_w, texture_h, result_image};
+							} else {
+								Draw_c2d_image_free(result_image);
+							}
+							resource_lock.unlock();
 						}
-						resource_lock.unlock();
 					}
 				}
 				free(decoded_data);

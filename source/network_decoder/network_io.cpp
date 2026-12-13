@@ -123,9 +123,20 @@ static int curl_debug_callback_func(CURL *handle, curl_infotype type, char *data
 void NetworkSessionList::curl_add_request(const HttpRequest &request, NetworkResult *res) {
 	if (!curl_multi) {
 		curl_multi = curl_multi_init();
+		if (!curl_multi) {
+			logger.error("curl", "curl_multi_init() failed (OOM)");
+			res->fail = true;
+			res->error = "Out of memory";
+			return;
+		}
 	}
-	CURL *curl;
-	curl = curl_easy_init();
+	CURL *curl = curl_easy_init();
+	if (!curl) {
+		logger.error("curl", "curl_easy_init() failed (OOM)");
+		res->fail = true;
+		res->error = "Out of memory";
+		return;
+	}
 	curl_easy_setopt(curl, CURLOPT_SSL_VERIFYPEER, 0L);
 	curl_easy_setopt(curl, CURLOPT_BUFFERSIZE, 102400L);
 	curl_easy_setopt(curl, CURLOPT_ACCEPT_ENCODING, "gzip");
@@ -138,8 +149,10 @@ void NetworkSessionList::curl_add_request(const HttpRequest &request, NetworkRes
 	// curl_easy_setopt(curl, CURLOPT_VERBOSE, (long) 1);
 	// curl_easy_setopt(curl, CURLOPT_DEBUGFUNCTION, curl_debug_callback_func);
 	char *curl_errbuf = (char *)malloc(CURL_ERROR_SIZE);
-	memset(curl_errbuf, 0, CURL_ERROR_SIZE);
-	curl_easy_setopt(curl, CURLOPT_ERRORBUFFER, curl_errbuf);
+	if (curl_errbuf) {
+		memset(curl_errbuf, 0, CURL_ERROR_SIZE);
+		curl_easy_setopt(curl, CURLOPT_ERRORBUFFER, curl_errbuf);
+	}
 	// curl_easy_setopt(curl, CURLOPT_TIMEOUT, timeout);
 
 	curl_easy_setopt(curl, CURLOPT_WRITEDATA, &res->data);
@@ -195,10 +208,11 @@ CURLMcode NetworkSessionList::curl_perform_requests() {
 						logger.info("curl", "redir : " + res.redirected_url);
 					}
 				} else {
+					const char *err_str = req.errbuf ? req.errbuf : "";
 					logger.error("curl",
-					             std::string("deep fail : ") + curl_easy_strerror(each_result) + " / " + req.errbuf);
+					             std::string("deep fail : ") + curl_easy_strerror(each_result) + " / " + err_str);
 					res.fail = true;
-					res.error = req.errbuf;
+					res.error = err_str;
 				}
 				if (req.on_finish) {
 					req.on_finish(res, request_index);

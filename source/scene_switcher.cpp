@@ -369,7 +369,7 @@ bool Menu_main(void) {
 void Menu_get_system_info(void) {
 	u8 battery_level = -1;
 	u8 battery_voltage = -1;
-	char *ssid = (char *)malloc(512);
+	char ssid[512] = {};
 	Result_with_string result;
 
 	PTMU_GetBatteryChargeState(&var_battery_charge);      // battery charge
@@ -402,9 +402,6 @@ void Menu_get_system_info(void) {
 	} else {
 		var_connected_ssid = "";
 	}
-
-	free(ssid);
-	ssid = NULL;
 
 	var_wifi_signal = osGetWifiStrength();
 	var_wifi_state = *(u8 *)0x1FF81067;
