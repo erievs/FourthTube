@@ -20,15 +20,16 @@ Whilst preview builds can be found in the Discord server. We understand that it 
 to download them, so preview builds will be bellow here. Please make sure to specify rather or not you're using a preview build!
 
 [Preview Build 14/12/2026 | 12:03PM EST]
-- Changes:
+**- Changes:**
 - Massive stability fixes by Smu1zel (he did most if not all of this update).
 - Themes.
 - IOS Prod.
 - Homepage improvements.
 - A lot of work on addressing speed, and such.
 
-Direct Download: [https://files.catbox.moe/raej8p.cia ](https://files.catbox.moe/raej8p.cia) (We cannot quite link release it in the 'release' section right now, as the I think the auto-updater would use it).
-QR Code: [QR Code For Preview Build 14/12/2026 | 12:03PM EST](https://i.imgur.com/DjyR2yr.png)
+**Direct Download:** [https://files.catbox.moe/raej8p.cia ](https://files.catbox.moe/raej8p.cia) (We cannot quite link release it in the 'release' section right now, as the I think the auto-updater would use it).
+
+**QR Code:** [QR Code For Preview Build 14/12/2026 | 12:03PM EST](https://i.imgur.com/DjyR2yr.png)
 
 **Please don't make duplicate issues (such as O3DS crashing). This will only make it harder to keep track of bugs.**
 
