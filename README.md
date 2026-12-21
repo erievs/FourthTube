@@ -14,12 +14,15 @@ of crashing on a New Nintendo 3DS!
 As this app is still in the beta stage, you may and will encounter crashes and other bugs.  
 If you find one of those, it would be helpful to open an issue on this GitHub repository.  
 
+**Please don't make duplicate issues (such as O3DS crashing). This will only make it harder to keep track of bugs.**
+
 ## Preview Builds
 
 Whilst preview builds can be found in the Discord server. We understand that it can be rather annoying to have to join a Discord server
 to download them, so preview builds will be bellow here. Please make sure to specify rather or not you're using a preview build!
 
 [Preview Build 14/12/2026 | 12:03PM EST]
+
 **- Changes:**
 - Massive stability fixes by Smu1zel (he did most if not all of this update).
 - Themes.
@@ -30,8 +33,6 @@ to download them, so preview builds will be bellow here. Please make sure to spe
 **Direct Download:** [https://files.catbox.moe/raej8p.cia ](https://files.catbox.moe/raej8p.cia) (We cannot quite link release it in the 'release' section right now, as the I think the auto-updater would use it).
 
 **QR Code:** [QR Code For Preview Build 14/12/2026 | 12:03PM EST](https://i.imgur.com/DjyR2yr.png)
-
-**Please don't make duplicate issues (such as O3DS crashing). This will only make it harder to keep track of bugs.**
 
 ## Credits
 
