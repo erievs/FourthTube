@@ -8,15 +8,34 @@ A work-in-progress homebrew YouTube client for the 3DS
 
 ## Instability Warning
 
+Update 21/12/2026 - The latest preview build has had immense work on addressing crashes by Smu1zel, the build is a week old, and currently they've be no reports
+of crashing on a New Nintendo 3DS! 
+
 As this app is still in the beta stage, you may and will encounter crashes and other bugs.  
 If you find one of those, it would be helpful to open an issue on this GitHub repository.  
+
+## Preview Builds
+
+Whilst preview builds can be found in the Discord server. We understand that it can be rather annoying to have to join a Discord server
+to download them, so preview builds will be bellow here. Please make sure to specify rather or not you're using a preview build!
+
+[Preview Build 14/12/2026 | 12:03PM EST]
+- Changes:
+- Massive stability fixes by Smu1zel (he did most if not all of this update).
+- Themes.
+- IOS Prod.
+- Homepage improvements.
+- A lot of work on addressing speed, and such.
+
+Direct Download: [https://files.catbox.moe/raej8p.cia ](https://files.catbox.moe/raej8p.cia) (We cannot quite link release it in the 'release' section right now, as the I think the auto-updater would use it).
+QR Code: [QR Code For Preview Build 14/12/2026 | 12:03PM EST](https://i.imgur.com/DjyR2yr.png)
 
 **Please don't make duplicate issues (such as O3DS crashing). This will only make it harder to keep track of bugs.**
 
 ## Credits
 
   [WindowsServer2003](https://github.com/windows-server-2003) - The creator of ThirdTube.
-
+s
   [Smu1zel](https://github.com/Smu1zel) - General project maintenance and fixes (including the 2024 API changes).
 
   [NCP 3.0](https://github.com/erievs) - General project maintenance and fixes (including the 2024 API changes).
