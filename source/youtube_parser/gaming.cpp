@@ -55,7 +55,7 @@ YouTubeGamingResult youtube_load_gaming_page() {
 											if (item.has_key("videoCardRenderer")) {
 												logger.info("gaming/Parser", "Found a videoCardRenderer!");
 
-												res.videos.push_back(parse_succinct_video(item["videoCardRenderer"]));
+												res.videos.push_back(parse_succinct_video_mweb(item["videoCardRenderer"]));
 											}
 										}
 									}
