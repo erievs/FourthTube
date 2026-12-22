@@ -16,6 +16,7 @@ struct Content {
 		SEARCH,
 		HISTORY,
 		HOME,
+		GAMING,
 		EXIT,
 		SETTINGS,
 		ABOUT,
@@ -106,6 +107,9 @@ void update_overlay_menu(Hid_info *key) {
 	if (global_current_scene != SceneType::HOME) {
 		contents.push_back({LOCALIZED(HOME), Content::Type::HOME});
 	}
+	if (global_current_scene != SceneType::GAMING) {
+		contents.push_back({LOCALIZED(GAMING), Content::Type::GAMING});
+	}
 	if (global_current_scene != SceneType::SEARCH) {
 		contents.push_back({LOCALIZED(GOTO_SEARCH), Content::Type::SEARCH});
 	}
@@ -174,6 +178,9 @@ void update_overlay_menu(Hid_info *key) {
 					global_intent.arg = "";
 				} else if (contents[id].type == Content::Type::HOME) {
 					global_intent.next_scene = SceneType::HOME;
+					global_intent.arg = "";
+				} else if (contents[id].type == Content::Type::GAMING) {
+					global_intent.next_scene = SceneType::GAMING;
 					global_intent.arg = "";
 				}
 			} else {

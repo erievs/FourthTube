@@ -126,6 +126,7 @@
 <NETWORK_FRAMEWORK>Netzwerk Framework</NETWORK_FRAMEWORK>
 <RESTART_TO_APPLY>App Neustarten um Änderungen zu aktvieren</RESTART_TO_APPLY>
 <VIDEO_SHOW_DEBUG_INFO>Debug-Informationen im Videoplayer anzeigen</VIDEO_SHOW_DEBUG_INFO>
+<GAMING>Gaming (Placeholder)</GAMING>
 
 -----DeepL translate-----
 <PLAYER_RESPONSE>Zu verwendende Anwendungsdaten</PLAYER_RESPONSE>

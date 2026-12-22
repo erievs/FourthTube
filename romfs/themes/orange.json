@@ -1,0 +1,22 @@
+{
+  "name": "Orange",
+  "dark_icons": false,
+  "colors": {
+    "text": "#e4e4e4",
+    "text_secondary": "#333333",
+    "text_muted": "#777777",
+    "background": "#db4e0d",
+    "background_pressed": "#974d11",
+    "surface_0": "#DDDDDD",
+    "surface_1": "#AAAAAA",
+    "surface_2": "#777777",
+    "surface_3": "#333333",
+    "link": "#0066CB",
+    "accent_positive": "#00FF0050",
+    "accent_negative": "#FF000050",
+    "menu_bg": "#C0C0C0",
+    "menu_bg_selected": "#A0A0A0",
+    "menu_line": "#333333",
+    "menu_border": "#DDDDDD"
+  }
+}
