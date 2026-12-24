@@ -8,6 +8,7 @@ enum class SceneType {
 	ABOUT,
 	HISTORY,
 	HOME,
+	GAMING,
 	// used for intent
 	NO_CHANGE,
 	BACK,

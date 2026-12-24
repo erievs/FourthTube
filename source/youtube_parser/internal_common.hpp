@@ -32,6 +32,8 @@ inline std::string get_innertube_api_url(std::string api_name) {
 	return "https://m.youtube.com/youtubei/v1/" + api_name + "?key=" + INNERTUBE_KEY + "&prettyPrint=false";
 }
 
+
+
 // network operation related
 #ifndef _WIN32
 extern NetworkSessionList thread_network_session_list;
@@ -56,7 +58,9 @@ std::map<std::string, std::string> parse_parameters(std::string input);
 // youtube-specific
 std::string get_text_from_object(RJson json);
 YouTubeVideoSuccinct parse_succinct_video(RJson video_renderer);
+YouTubeVideoSuccinct parse_succinct_video_mweb(RJson video_renderer);
 std::string get_thumbnail_url_closest(RJson thumbnails, int target_width);
+
 std::string get_thumbnail_url_exact(RJson thumbnails,
                                     int target_width); // modify the url to make its width match `target_width`
 

@@ -137,6 +137,7 @@ std::string get_text_from_object(RJson json) {
 	}
 	return "";
 }
+
 YouTubeVideoSuccinct parse_succinct_video(RJson video_renderer) {
 	YouTubeVideoSuccinct res;
 	std::string video_id = video_renderer["videoId"].string_value();
@@ -158,6 +159,46 @@ YouTubeVideoSuccinct parse_succinct_video(RJson video_renderer) {
 
 	return res;
 }
+
+/* We need split the stupid metadata! Thank you Stackoverflow! https://stackoverflow.com/questions/14265581/parse-split-a-string-in-c-using-string-delimiter-standard-c */
+std::vector<std::string> split(const std::string str,
+                               const std::string regex_str) {
+    std::regex regexz(regex_str);
+    return {std::sregex_token_iterator(str.begin(), str.end(), regexz, -1),
+            std::sregex_token_iterator()};
+}
+
+/* MWEB has some different names of fields than the normal parser can handle! */
+YouTubeVideoSuccinct parse_succinct_video_mweb(RJson video_renderer) {
+	YouTubeVideoSuccinct res;
+	std::string video_id = video_renderer["videoId"].string_value();
+	if (video_id == "") {
+		debug_error("!!!!!!!!!!!!!!!!!!!!! video id empty !!!!!!!!!!!!!!!!!!!!!!!!!");
+	}
+	res.url = "https://m.youtube.com/watch?v=" + video_id;
+	res.title = get_text_from_object(video_renderer["title"]);
+	if (res.title == "") {
+		res.title = get_text_from_object(video_renderer["headline"]);
+	}
+	res.duration_text = get_text_from_object(video_renderer["lengthText"]);
+
+	// debug(get_text_from_object(video_renderer["shortViewCountText"]) + " vs " +
+	// get_text_from_object(video_renderer["viewCountText"]));
+
+	res.thumbnail_url = youtube_get_video_thumbnail_url_by_id(video_id);
+	res.author = get_text_from_object(video_renderer["bylineText"]);
+
+	/* Annoyingly we must split a string. Since they combined both the date & views into one field. Once again thank you Stackoverlow! https://stackoverflow.com/questions/14265581/parse-split-a-string-in-c-using-string-delimiter-standard-c */
+    std::string metadata = get_text_from_object(video_renderer["metadataText"]);
+    std::string metadata_regex = "· "; /* Keep the space, it makes sure there isn't a space at the start! */
+    auto metadata_items = split(metadata, metadata_regex);
+	
+	res.publish_date = metadata_items[1];
+	res.views_str = metadata_items[0];
+
+	return res;
+}
+
 std::string get_thumbnail_url_closest(RJson thumbnails, int target_width) {
 	int min_distance = 100000;
 	std::string best_icon_url;

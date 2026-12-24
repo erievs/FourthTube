@@ -266,6 +266,16 @@ struct YouTubeHomeResult {
 };
 YouTubeHomeResult youtube_load_home_page();
 
+struct YouTubeGamingResult {
+	std::string error;
+	std::vector<YouTubeVideoSuccinct> videos;
+	std::string continue_token;
+	std::string visitor_data;
+	bool has_more_results() const { return continue_token != "" && visitor_data != ""; }
+	void load_more_results();
+};
+YouTubeGamingResult youtube_load_gaming_page();
+
 void youtube_change_content_language(std::string language_code);
 
 /* -------------------------------- utils.cpp -------------------------------- */

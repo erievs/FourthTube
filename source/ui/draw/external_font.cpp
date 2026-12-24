@@ -146,8 +146,12 @@ struct FontTable {
 		memset(fs_buffer, 0x0, 0x8000);
 		result = Path("romfs:/gfx/msg/font_name.txt").read_file(fs_buffer, 0x2000, size_read);
 		if (result.code != 0) {
-			logger.error(DEF_EXTFONT_INIT_STR, "Load font_name.txt: " + result.string + result.error_description,
+			/*
+				Keep in main releases, this is to get it to shut up for now!
+
+				logger.error(DEF_EXTFONT_INIT_STR, "Load font_name.txt: " + result.string + result.error_description,
 			             result.code);
+			*/
 		}
 
 		result = Util_parse_file((char *)fs_buffer, FONT_BLOCK_NUM, font_block_names);
@@ -171,8 +175,12 @@ struct FontTable {
 			characters = parse_utf8_str_to_u32((const char *)fs_buffer, font_samples + 1, MAX_FONT_CHARS) +
 			             1; // because of the NULL character
 		} else {
-			logger.error(DEF_EXTFONT_INIT_STR, "Load font_samples.txt: " + result.string + result.error_description,
-			             result.code);
+			/*
+				Keep in main releases, this is to get it to shut up for now!
+				
+				logger.error(DEF_EXTFONT_INIT_STR, "Load font_samples.txt: " + result.string + result.error_description,
+							result.code);
+			*/
 		}
 		// init group_index_*
 		std::fill(std::begin(group_index_2), std::end(group_index_2), (u8)-1);
@@ -237,9 +245,13 @@ struct FontTable {
 		if (result.code == 0) {
 			rtl_char_num = parse_utf8_str_to_u32((const char *)fs_buffer, rtl_characters, MAX_RTL_CHARS);
 		} else {
-			logger.error(DEF_EXTFONT_INIT_STR,
-			             "Load font_right_to_left_samples.txt: " + result.string + result.error_description,
-			             result.code);
+			/*
+				Keep in main releases, this is to get it to shut up for now!
+					
+				logger.error(DEF_EXTFONT_INIT_STR,
+							"Load font_right_to_left_samples.txt: " + result.string + result.error_description,
+							result.code);
+			*/
 		}
 		for (int i = 0; i < rtl_char_num; i++) {
 			if (rtl_characters[i] < RTL_CHAR_LOW || rtl_characters[i] > RTL_CHAR_HIGH) {
@@ -428,10 +440,14 @@ static void loader_thread_func(void *) {
 				if (font_block_requested_state[i]) { // load
 					auto result = font_table.load_font_block(i);
 					if (result.code != 0) {
-						logger.error(DEF_EXTFONT_LOAD_FONT_THREAD_STR,
-						             "Failed to load ext font #" + std::to_string(i) + " : " + result.string +
-						                 result.error_description,
-						             result.code);
+						/* 
+							Keep in main releases, this is to get it to shut up for now!
+
+							logger.error(DEF_EXTFONT_LOAD_FONT_THREAD_STR,
+										"Failed to load ext font #" + std::to_string(i) + " : " + result.string +
+											result.error_description,
+										result.code);
+						*/
 					} else {
 						font_block_loaded[i] = true;
 					}
@@ -450,10 +466,14 @@ static void loader_thread_func(void *) {
 					} else {
 						auto result = Draw_load_system_font(i);
 						if (result.code != 0) {
+						/*
+							Keep in main releases, this is to get it to shut up for now!
+							
 							logger.error(DEF_EXTFONT_LOAD_FONT_THREAD_STR,
-							             "Failed to load system font #" + std::to_string(i) + " : " + result.string +
-							                 result.error_description,
-							             result.code);
+									"Failed to load system font #" + std::to_string(i) + " : " + result.string +
+										result.error_description,
+									result.code);
+						*/
 						} else {
 							system_font_loaded[i] = true;
 						}

@@ -4,6 +4,7 @@
 #include "scenes/search.hpp"
 #include "scenes/channel.hpp"
 #include "scenes/about.hpp"
+#include "scenes/gaming.hpp"
 #include "scenes/setting_menu.hpp"
 #include "scenes/watch_history.hpp"
 #include "scenes/home.hpp"
@@ -151,6 +152,8 @@ void Menu_init(void) {
 	History_suspend();
 	Search_init();
 	Search_suspend();
+	Gaming_init();
+	Gaming_suspend();
 	// add here
 	Home_init(); // first running
 	global_current_scene = SceneType::HOME;
@@ -177,6 +180,7 @@ void Menu_exit(void) {
 	Search_exit();
 	Sem_exit();
 	About_exit();
+	Gaming_exit();
 	History_exit();
 	Home_exit();
 	// add here
@@ -288,6 +292,8 @@ bool Menu_main(void) {
 		History_draw();
 	} else if (global_current_scene == SceneType::HOME) {
 		Home_draw();
+	} else if (global_current_scene == SceneType::GAMING) {
+		Gaming_draw();
 	}
 	// add here
 
@@ -306,6 +312,8 @@ bool Menu_main(void) {
 			History_suspend();
 		} else if (global_current_scene == SceneType::HOME) {
 			Home_suspend();
+		} else if (global_current_scene == SceneType::GAMING) {
+			Gaming_suspend();
 		}
 		// add here
 	}
@@ -359,6 +367,8 @@ bool Menu_main(void) {
 			History_resume(arg);
 		} else if (global_current_scene == SceneType::HOME) {
 			Home_resume(arg);
+		} else if (global_current_scene == SceneType::GAMING) {
+			Gaming_resume(arg);
 		}
 		// add here
 	}
